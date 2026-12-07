@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Closed_Reason__c</fullName>
+    <description>Why an automation closed the opportunity. Empty when a person closed it.</description>
+    <label>Closed Reason</label>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Stale - auto-closed</fullName>
+                <default>false</default>
+                <label>Stale - auto-closed</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

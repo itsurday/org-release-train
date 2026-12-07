@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Legacy_Stale_Check__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Unused by the sweeper. A later release removes it to demonstrate a destructive change.</description>
+    <label>Legacy Stale Check</label>
+    <type>Checkbox</type>
+</CustomField>
