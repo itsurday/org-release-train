@@ -29,7 +29,7 @@ N comes from the `Stale_Sweeper` feature flag. The default is 90.
 | Mode | Effect |
 |---|---|
 | `DRY_RUN` (default) | Counts the stale opportunities and their total amount. Changes nothing. |
-| `APPLY` | Sets them to `Closed Lost` with reason `Stale – auto-closed`, and records the prior values. |
+| `APPLY` | Sets them to `Closed Lost` with reason `Stale - auto-closed`, and records the prior values. |
 
 Undo restores the swept records, except records that someone changed after the sweep. Those are
 reported as conflicts and left as they are.

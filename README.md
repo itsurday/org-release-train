@@ -4,7 +4,8 @@ An sf CLI release train for a Sales Salesforce org of a payroll, benefits and HR
 
 This is a personal portfolio project, not affiliated with any company.
 
-Status: the two orgs and the seed data work. The other sections are filled in as the features land.
+Status: the two orgs, the seed data and the sweeper's dry run and apply work. The other sections are
+filled in as the features land.
 
 ## Problem
 
@@ -32,6 +33,17 @@ bash scripts/seed.sh rt-prod-like prod-like  # 4,000 accounts, 20,000 opportunit
 
 `rt-uat` gets all of `force-app`. `rt-prod-like` gets only [manifest/base.xml](manifest/base.xml);
 the release train brings the rest.
+
+### Run a sweep
+
+```bash
+sf org assign permset -n Stale_Sweep_Operator -o rt-uat   # once per org
+bash scripts/sweep.sh rt-uat DRY_RUN                      # counts and amount; changes nothing
+bash scripts/sweep.sh rt-uat APPLY                        # refused while the flag says DRY_RUN
+```
+
+The flag is the custom metadata record `Feature_Flag.Stale_Sweeper` (enabled, mode, stale days,
+record cap), so a change to it is a deployment. Who may do what: [docs/security.md](docs/security.md).
 
 ### Seed data
 
@@ -71,6 +83,12 @@ npm test        # Vitest; no org needed
 npm run lint    # ESLint and type check
 ```
 
+Apex tests run in the UAT org:
+
+```bash
+sf apex run test -o rt-uat --test-level RunLocalTests --code-coverage --result-format human --wait 20
+```
+
 ## Demo
 
 To be written.
@@ -93,6 +111,8 @@ To be written.
 - [Decision records](docs/adr/)
 - [Requirements](docs/requirements.md)
 - [Impact metrics](docs/impact.md)
+- [Security model](docs/security.md)
+- [AI assistance log](docs/ai-log.md)
 
 ## Not affiliated
 

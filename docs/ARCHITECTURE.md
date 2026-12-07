@@ -1,8 +1,8 @@
 # Architecture
 
-This is the design. Built so far: the org scripts (`scripts/`), the three seed fields and the seed
-generator (`tools/release-train/src/seed`, command `seed-gen`). The other components below are built
-in later steps.
+This is the design. Built so far: the org scripts (`scripts/`), the seed generator
+(`tools/release-train/src/seed`, command `seed-gen`) and the sweeper's dry run and apply, with its
+data model, flag and permissions. Undo and the release commands are built in later steps.
 
 ## Problem
 
@@ -42,7 +42,8 @@ safe: dry run by default, audited, reversible and gated.
 | Commands (`tools/release-train`) | Read arguments, call `sf` and git, write the ledger. Thin. |
 | Pure modules (`planRelease`, `chooseTestLevel`, `planRecovery`, `parseDeployResult`) | All decisions. No IO, so they are unit tested with fixtures. |
 | `StaleSweepService` | Selection rule, flag and permission checks, starts jobs. |
-| `StaleSweepBatch` | Dry run or apply, one query and one DML per chunk. |
+| `StaleSweepBatch` | Dry run or apply. Apply re-checks each chunk, then writes ([ADR 0006](adr/0006-recheck-each-chunk-before-writing.md)). |
+| `FlagProvider` | Reads the feature flag. Tests replace it. |
 | `SweepUndoBatch` | Conflict-aware restore. |
 | `Sweep_Run__c`, `Sweep_Chunk__c` | Audit trail and the data needed for undo. |
 
@@ -71,14 +72,14 @@ safe: dry run by default, audited, reversible and gated.
 | Recoverability (data) | Undo never overwrites later edits | Prior values per chunk; conflict check on `LastModifiedDate` |
 | Recoverability (metadata) | Bad release replaced in under 15 minutes | `recover` redeploys the last good tag; the ledger records the time |
 | Release safety | Nothing unvalidated reaches prod-like | `promote` needs a successful validation job for the same commit |
-| Scale | 20k candidates, 0 limit exceptions | Batch size 200; one query and one DML per chunk; only counters are stateful |
+| Scale | 20k candidates, 0 limit exceptions | Batch size 200; a constant number of queries and one DML per object per chunk; only counters are stateful |
 | Lock contention | No `UNABLE_TO_LOCK_ROW` in the demo run | Scope ordered by `AccountId`; row failures captured, not thrown |
 | Observability | Every failed row has a visible reason | Errors on the chunk record; counters on the run; ledger per step |
 | Storage | Fits a scratch org (about 200 MB) | Capped data volume; audit per chunk, not per record |
 
 ## Structure, stack and testing
 
-The three decisions with their own records are in [adr/](adr/). The other choices made so far:
+Decisions with their own records are in [adr/](adr/). The other choices made so far:
 
 | Choice | Reason | Cost |
 |---|---|---|
@@ -100,7 +101,8 @@ The three decisions with their own records are in [adr/](adr/). The other choice
 
 ## Security
 
-- Apply and undo are gated by a custom permission; sharing is declared per class with a reason.
+- Apply and undo are gated by a custom permission; sharing is declared per class with a reason. The
+  matrix and access mode are in [security.md](security.md).
 - No tokens, usernames or org IDs in the repo. The CLI uses aliases already authorised on the
   machine.
 - The CLI will pass arguments to child processes as arrays, not as shell strings, so tag names and
