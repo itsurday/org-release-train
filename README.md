@@ -4,7 +4,7 @@ An sf CLI release train for a Sales Salesforce org of a payroll, benefits and HR
 
 This is a personal portfolio project, not affiliated with any company.
 
-Status: design and scaffold. The sections below are filled in as the features land.
+Status: the two orgs and the seed data work. The other sections are filled in as the features land.
 
 ## Problem
 
@@ -20,11 +20,56 @@ To be written.
 
 ## How to run
 
-To be written.
+You need Node 20 or later, the Salesforce CLI, Git Bash or another bash shell, and a Dev Hub
+authorized with the alias `dev-hub`.
+
+```bash
+npm --prefix tools/release-train ci
+bash scripts/orgs-create.sh                  # creates or reuses rt-uat and rt-prod-like (30 days)
+bash scripts/seed.sh rt-uat uat              #   400 accounts,  2,000 opportunities
+bash scripts/seed.sh rt-prod-like prod-like  # 4,000 accounts, 20,000 opportunities
+```
+
+`rt-uat` gets all of `force-app`. `rt-prod-like` gets only [manifest/base.xml](manifest/base.xml);
+the release train brings the rest.
+
+### Seed data
+
+All data is synthetic. The generator is seeded (mulberry32, seed 548): the same size and as-of date
+give byte-identical CSV files in `data/`, which git ignores. `seed.sh` uses today's date, so the
+dates move with the day you load.
+
+```bash
+cd tools/release-train
+npm run train -- seed-gen --size uat --as-of 2026-12-07 --out ../../data
+```
+
+`train` runs the TypeScript sources with tsx, with no build step
+([ADR 0004](docs/adr/0004-run-the-cli-with-tsx.md)).
+
+Things to know:
+
+- `seed.sh` loads an org once. It stops if the org already has seeded accounts. To reload, delete
+  the org and create it again.
+- Each org shows one account more than the seed: the platform creates its own sample account.
+- Stale counts grow as days pass after loading, because untouched records get older.
+
+### Measured on 2026-12-07
+
+| Org `rt-prod-like` | Value |
+|---|---|
+| Opportunities | 20,000 (no reduced-size fallback needed) |
+| Open, past close date, no touch for 90 days | 6,048 (30.2%) |
+| Open, past close date, no touch for 120 days | 4,472 (22.4%) |
+| Data storage used (`sf limits api display`, `DataStorageMB`) | 46 MB of 500 MB |
 
 ## How to test
 
-To be written.
+```bash
+cd tools/release-train
+npm test        # Vitest; no org needed
+npm run lint    # ESLint and type check
+```
 
 ## Demo
 

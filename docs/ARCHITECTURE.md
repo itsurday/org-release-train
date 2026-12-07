@@ -1,7 +1,8 @@
 # Architecture
 
-This is the design. At this commit only the project skeleton, the documents and the spike fixtures
-exist; the components below are built in later steps.
+This is the design. Built so far: the org scripts (`scripts/`), the three seed fields and the seed
+generator (`tools/release-train/src/seed`, command `seed-gen`). The other components below are built
+in later steps.
 
 ## Problem
 
