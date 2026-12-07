@@ -4,6 +4,14 @@ import { parseArgs } from 'node:util';
 import { toCsv } from '../seed/csv.js';
 import { generate, SIZES, type Size } from '../seed/generate.js';
 
+/** Writes one output file. Tests pass their own, so they need no disk. */
+export type WriteFile = (folder: string, name: string, content: string) => void;
+
+const writeToDisk: WriteFile = (folder, name, content) => {
+  mkdirSync(folder, { recursive: true });
+  writeFileSync(join(folder, name), content);
+};
+
 const isSize = (value: string): value is Size => Object.hasOwn(SIZES, value);
 
 /**
@@ -12,7 +20,7 @@ const isSize = (value: string): value is Size => Object.hasOwn(SIZES, value);
  *
  * @throws Error when an argument is missing or invalid.
  */
-export function runSeedGen(args: string[]): void {
+export function runSeedGen(args: string[], write: WriteFile = writeToDisk): void {
   const { values } = parseArgs({
     args,
     options: { size: { type: 'string' }, 'as-of': { type: 'string' }, out: { type: 'string' } },
@@ -23,16 +31,17 @@ export function runSeedGen(args: string[]): void {
   if (!out) throw new Error('--out <folder> is required');
 
   const { accounts, opportunities } = generate({ size, asOf });
-  mkdirSync(out, { recursive: true });
-  writeFileSync(
-    join(out, 'accounts.csv'),
+  write(
+    out,
+    'accounts.csv',
     toCsv(
       ['Name', 'Seed_Key__c', 'Industry'],
       accounts.map((a) => [a.name, a.seedKey, a.industry]),
     ),
   );
-  writeFileSync(
-    join(out, 'opportunities.csv'),
+  write(
+    out,
+    'opportunities.csv',
     toCsv(
       ['Name', 'Seed_Key__c', 'Account.Seed_Key__c', 'StageName', 'Amount', 'CloseDate', 'Last_Customer_Touch__c'],
       opportunities.map((o) => [

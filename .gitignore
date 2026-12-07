@@ -18,4 +18,3 @@ data/*.csv
 *.key
 *.pem
 dist/
-coverage-tmp-*/
