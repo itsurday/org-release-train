@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Last_Customer_Touch__c</fullName>
+    <description>Date of the last contact with the customer. Stands in for activity history in the stale rule.</description>
+    <label>Last Customer Touch</label>
+    <type>Date</type>
+</CustomField>

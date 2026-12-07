@@ -17,3 +17,5 @@ data/*.csv
 .env.*
 *.key
 *.pem
+dist/
+coverage-tmp-*/
