@@ -1,0 +1,140 @@
+{
+  "status": 0,
+  "result": {
+    "checkOnly": true,
+    "completedDate": "2026-12-07T23:33:55.000Z",
+    "createdBy": "<USER_ID>",
+    "createdByName": "User User",
+    "createdDate": "2026-12-07T23:33:54.000Z",
+    "details": {
+      "componentSuccesses": [
+        {
+          "changed": true,
+          "componentType": "ApexClass",
+          "created": true,
+          "createdDate": "2026-12-07T23:33:55.000Z",
+          "deleted": false,
+          "fileName": "classes/SpikeProbe.cls",
+          "fullName": "SpikeProbe",
+          "id": "<ID_SpikeProbe>",
+          "success": true
+        },
+        {
+          "changed": true,
+          "componentType": "ApexClass",
+          "created": true,
+          "createdDate": "2026-12-07T23:33:55.000Z",
+          "deleted": false,
+          "fileName": "classes/SpikeProbeTest.cls",
+          "fullName": "SpikeProbeTest",
+          "id": "<ID_SpikeProbeTest>",
+          "success": true
+        },
+        {
+          "changed": true,
+          "componentType": "",
+          "created": false,
+          "createdDate": "2026-12-07T23:33:55.000Z",
+          "deleted": false,
+          "fileName": "package.xml",
+          "fullName": "package.xml",
+          "success": true
+        }
+      ],
+      "runTestResult": {
+        "codeCoverage": [
+          {
+            "id": "<ID_SpikeProbe>",
+            "locationsCovered": [
+              {
+                "column": "0",
+                "line": "4",
+                "numExecutions": "0",
+                "time": "-1.0"
+              },
+              {
+                "column": "0",
+                "line": "5",
+                "numExecutions": "0",
+                "time": "-1.0"
+              }
+            ],
+            "name": "SpikeProbe",
+            "namespace": null,
+            "numLocations": 2,
+            "numLocationsNotCovered": 0,
+            "type": "Class",
+            "dmlInfo": [],
+            "locationsNotCovered": [],
+            "methodInfo": [],
+            "soqlInfo": [],
+            "soslInfo": []
+          }
+        ],
+        "numFailures": 0,
+        "numTestsRun": 1,
+        "successes": [
+          {
+            "id": "<ID_SpikeProbeTest>",
+            "methodName": "addsTwoNumbers",
+            "name": "SpikeProbeTest",
+            "namespace": null,
+            "time": 35
+          }
+        ],
+        "totalTime": 54,
+        "codeCoverageWarnings": [],
+        "failures": [],
+        "flowCoverage": [],
+        "flowCoverageWarnings": []
+      },
+      "componentFailures": []
+    },
+    "done": true,
+    "id": "<VALIDATE_JOB_ID>",
+    "ignoreWarnings": false,
+    "lastModifiedDate": "2026-12-07T23:33:55.000Z",
+    "numberComponentErrors": 0,
+    "numberComponentsDeployed": 2,
+    "numberComponentsTotal": 2,
+    "numberFiles": "6",
+    "numberTestErrors": 0,
+    "numberTestsCompleted": 1,
+    "numberTestsTotal": 1,
+    "rollbackOnError": true,
+    "runTestsEnabled": true,
+    "startDate": "2026-12-07T23:33:55.000Z",
+    "status": "Succeeded",
+    "success": true,
+    "zipSize": "1011",
+    "deployExtensionResults": [],
+    "files": [
+      {
+        "fullName": "SpikeProbe",
+        "type": "ApexClass",
+        "state": "Created",
+        "filePath": "<PROJECT_DIR>/force-app\\main\\default\\classes\\SpikeProbe.cls"
+      },
+      {
+        "fullName": "SpikeProbe",
+        "type": "ApexClass",
+        "state": "Created",
+        "filePath": "<PROJECT_DIR>/force-app\\main\\default\\classes\\SpikeProbe.cls-meta.xml"
+      },
+      {
+        "fullName": "SpikeProbeTest",
+        "type": "ApexClass",
+        "state": "Created",
+        "filePath": "<PROJECT_DIR>/force-app\\main\\default\\classes\\SpikeProbeTest.cls"
+      },
+      {
+        "fullName": "SpikeProbeTest",
+        "type": "ApexClass",
+        "state": "Created",
+        "filePath": "<PROJECT_DIR>/force-app\\main\\default\\classes\\SpikeProbeTest.cls-meta.xml"
+      }
+    ],
+    "deployUrl": "https://<ORG_DOMAIN>/lightning/setup/DeployStatus/page?address=%2Fchangemgmt%2FmonitorDeploymentsDetails.apexp%3FasyncId%3D<VALIDATE_JOB_ID>%26retURL%3D%252Fchangemgmt%252FmonitorDeployment.apexp"
+  },
+  "warnings": []
+}
