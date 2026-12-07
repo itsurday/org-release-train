@@ -1,0 +1,19 @@
+# Dependencies and test output
+node_modules/
+coverage/
+
+# Salesforce CLI local state and auth
+.sf/
+.sfdx/
+
+# Generated synthetic data (the generator is committed, the CSVs are not)
+data/*.csv
+
+# Release working files (delta packages, exports)
+.release/
+
+# Local secrets
+.env
+.env.*
+*.key
+*.pem

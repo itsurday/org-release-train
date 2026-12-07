@@ -1,0 +1,106 @@
+# Architecture
+
+This is the design. At this commit only the project skeleton, the documents and the spike fixtures
+exist; the components below are built in later steps.
+
+## Problem
+
+A Sales org changes often. Each release must be small, validated before promotion, quick to promote,
+checked after, and recoverable. Each feature must then be judged by whether it helped. The first
+feature through the train is a stale-pipeline sweeper, which closes revenue records and so must be
+safe: dry run by default, audited, reversible and gated.
+
+## Components
+
+```text
+ developer machine
+ +------------------------ tools/release-train (TypeScript) -------------------------+
+ | plan     : git tags -> sf sgd source delta -> package.xml + destructiveChanges    |
+ |            chooseTestLevel(class->test map) -> RunSpecifiedTests | RunLocalTests  |
+ | validate : sf project deploy validate --json                                      |
+ | promote  : sf project deploy quick --job-id <validated id>                        |
+ | smoke    : sf apex run test (SmokeTests) + SOQL checks                            |
+ | recover  : redeploy last-good versions, delete added components                   |
+ | impact   : SOQL before/after -> docs/impact.md                                    |
+ | ledger   : releases/ledger.json (tag, sha, target, step, times, result, job ids)  |
+ +------------------------------------|----------------------------------------------+
+                                      | sf CLI (--json), org aliases
+                     +----------------+----------------+
+                     v                                 v
+          rt-uat (~2k opportunities)      rt-prod-like (~20k opportunities)
+
+ Inside each org
+   StaleSweepService --> StaleSweepBatch (200 per chunk, ordered by AccountId)
+   Sweep_Run__c  --< Sweep_Chunk__c (prior values as JSON, counts, errors)
+   SweepUndoBatch: restore only if unchanged since the sweep, else CONFLICT
+   Feature_Flag__mdt (Stale_Sweeper): mode, threshold, record cap
+```
+
+| Component | Responsibility |
+|---|---|
+| Commands (`tools/release-train`) | Read arguments, call `sf` and git, write the ledger. Thin. |
+| Pure modules (`planRelease`, `chooseTestLevel`, `planRecovery`, `parseDeployResult`) | All decisions. No IO, so they are unit tested with fixtures. |
+| `StaleSweepService` | Selection rule, flag and permission checks, starts jobs. |
+| `StaleSweepBatch` | Dry run or apply, one query and one DML per chunk. |
+| `SweepUndoBatch` | Conflict-aware restore. |
+| `Sweep_Run__c`, `Sweep_Chunk__c` | Audit trail and the data needed for undo. |
+
+## Data flow
+
+1. **Release:** commit, tag, `plan` (delta and test level), `validate`, `promote`, `smoke`. Each step
+   appends to the ledger.
+2. **Sweep:** Sales ops sets the flag and runs a dry run. A holder of `Run_Stale_Sweep_Apply` starts
+   apply. Each chunk writes its prior values and errors.
+3. **Recovery:** metadata goes forward to the last good tag; data goes back through sweep undo or a
+   re-import of an export. These are two separate paths.
+
+## Integration points
+
+| From | To | How |
+|---|---|---|
+| CLI | Orgs | `sf` as a child process with `--json`; org aliases only, no credentials in code |
+| CLI | git | tags and commit hashes define a release |
+| CLI | sfdx-git-delta | `sf sgd source delta` writes manifests into `.release/` (ignored by git) |
+
+## Quality attributes
+
+| Attribute | Target | How the design meets it |
+|---|---|---|
+| Safety | No records closed by accident | Default `DRY_RUN`; apply needs the flag and a custom permission; record cap per run |
+| Recoverability (data) | Undo never overwrites later edits | Prior values per chunk; conflict check on `LastModifiedDate` |
+| Recoverability (metadata) | Bad release replaced in under 15 minutes | `recover` redeploys the last good tag; the ledger records the time |
+| Release safety | Nothing unvalidated reaches prod-like | `promote` needs a successful validation job for the same commit |
+| Scale | 20k candidates, 0 limit exceptions | Batch size 200; one query and one DML per chunk; only counters are stateful |
+| Lock contention | No `UNABLE_TO_LOCK_ROW` in the demo run | Scope ordered by `AccountId`; row failures captured, not thrown |
+| Observability | Every failed row has a visible reason | Errors on the chunk record; counters on the run; ledger per step |
+| Storage | Fits a scratch org (about 200 MB) | Capped data volume; audit per chunk, not per record |
+
+## Structure, stack and testing
+
+The three decisions with their own records are in [adr/](adr/). The other choices made so far:
+
+| Choice | Reason | Cost |
+|---|---|---|
+| One repo: `force-app` for metadata, `tools/release-train` for the CLI | One commit and tag describe a whole release | Two toolchains in one repo |
+| TypeScript CLI that shells out to `sf` | The commands stay visible and reproducible by hand | Depends on the shape of `--json` output, so fixtures are recorded from real runs |
+| Standard SOQL and DML in the org, no extra framework | Small codebase; the logic is easy to read | No reusable selector layer |
+| Apex tests in the org, Vitest for the CLI over recorded fixtures | CLI tests are fast and need no org | Fixtures can drift when `sf` changes |
+
+## Key trade-offs
+
+| Decision | Chosen | Instead of | Cost |
+|---|---|---|---|
+| Pipeline tool | Scripted sf CLI and sfdx-git-delta | DevOps Center or a paid tool | No UI |
+| Deploy scope | Delta | Full source each time | A missed dependency fails validation; a `--full` option is kept |
+| Recovery | Roll forward | Snapshot restore (does not exist) | Deleted data needs the export |
+| Undo | Restore unless changed | Restore all | A person resolves conflicts |
+| Audit | One row per chunk with JSON | One row per record | Harder to report on one record |
+| Staleness signal | `Last_Customer_Touch__c` | System activity fields | A real org must derive it |
+
+## Security
+
+- Apply and undo are gated by a custom permission; sharing is declared per class with a reason.
+- No tokens, usernames or org IDs in the repo. The CLI uses aliases already authorised on the
+  machine.
+- The CLI will pass arguments to child processes as arrays, not as shell strings, so tag names and
+  paths cannot inject commands.
