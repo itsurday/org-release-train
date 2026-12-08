@@ -27,21 +27,24 @@ export function memoryFiles(): Files & { store: Map<string, string> } {
   };
 }
 
+type Manifest = string | ((from: string) => string);
+
 export interface FakeOptions {
-  /** package.xml that the fake delta plugin writes. */
-  changed?: string;
-  /** destructiveChanges.xml that the fake delta plugin writes. */
-  deleted?: string;
+  /** package.xml that the fake delta plugin writes, or a function of the `--from` commit. */
+  changed?: Manifest;
+  /** destructiveChanges.xml that the fake delta plugin writes, or a function of the `--from` commit. */
+  deleted?: Manifest;
   /** Answers by command, for example `project deploy validate`. */
   sf?: Record<string, ExecResult>;
   head?: string;
 }
 
-/** Fake git, sf and file system. `calls` holds every sf command line. */
+/** Fake git, sf and file system. `calls` holds every sf command line, `git` every git command. */
 export function fakeDeps(options: FakeOptions = {}) {
   const files = memoryFiles();
   const calls: { args: string[]; cwd: string }[] = [];
   const output: string[] = [];
+  const git: string[][] = [];
   const state = { head: options.head ?? HEAD_SHA };
   const deps: Deps = {
     root: ROOT,
@@ -50,9 +53,12 @@ export function fakeDeps(options: FakeOptions = {}) {
     now: () => new Date('2026-12-07T12:00:00.000Z'),
     exec: (program, args, cwd) => {
       if (program === 'git') {
+        git.push(args);
         if (args[0] === 'rev-parse') {
-          return ok(`${args.at(-1)?.startsWith('base') ? BASE_SHA : state.head}\n`);
+          return ok(`${/^(base|refs\/tags\/)/.test(args.at(-1) ?? '') ? BASE_SHA : state.head}\n`);
         }
+        if (args[0] === 'worktree') return ok();
+        if (args[0] === 'log') return ok('2026-12-07T10:00:00+00:00\n');
         if (args[0] === 'tag') return ok('');
         if (args[1]?.endsWith('sfdx-project.json')) return ok('{}');
         if (args[1]?.endsWith('test-map.json')) return ok('{}');
@@ -62,8 +68,10 @@ export function fakeDeps(options: FakeOptions = {}) {
       const command = args.slice(0, 3).join(' ');
       if (command === 'sgd source delta') {
         const out = args[args.indexOf('--output-dir') + 1] ?? '';
-        files.write(join(out, 'package', 'package.xml'), options.changed ?? fixture('delta-package.xml'));
-        files.write(join(out, 'destructiveChanges', 'destructiveChanges.xml'), options.deleted ?? EMPTY_MANIFEST);
+        const from = args[args.indexOf('--from') + 1] ?? '';
+        const xml = (manifest: Manifest) => (typeof manifest === 'string' ? manifest : manifest(from));
+        files.write(join(out, 'package', 'package.xml'), xml(options.changed ?? fixture('delta-package.xml')));
+        files.write(join(out, 'destructiveChanges', 'destructiveChanges.xml'), xml(options.deleted ?? EMPTY_MANIFEST));
         return ok('{"status":0,"result":{}}');
       }
       if (command === 'data export bulk') {
@@ -77,5 +85,5 @@ export function fakeDeps(options: FakeOptions = {}) {
       throw new Error(`unexpected sf command: ${command}`);
     },
   };
-  return { deps, files, calls, output, state };
+  return { deps, files, calls, output, state, git };
 }

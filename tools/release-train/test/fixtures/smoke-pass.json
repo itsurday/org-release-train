@@ -1,0 +1,74 @@
+{
+  "status": 0,
+  "result": {
+    "summary": {
+      "failRate": "0%",
+      "failing": 0,
+      "hostname": "<HOSTNAME>",
+      "orgId": "<ORG_ID>",
+      "outcome": "Passed",
+      "passRate": "100%",
+      "passing": 3,
+      "skipped": 0,
+      "testRunId": "<RUN_ID>",
+      "testStartTime": "2026-12-08T00:40:17.000Z",
+      "testsRan": 3,
+      "userId": "<USER_ID>",
+      "username": "<USERNAME>",
+      "commandTime": "148 ms",
+      "testExecutionTime": "1633 ms",
+      "testTotalTime": "1633 ms"
+    },
+    "tests": [
+      {
+        "Id": "<ID>",
+        "QueueItemId": "<ID>",
+        "StackTrace": null,
+        "Message": null,
+        "AsyncApexJobId": "<ID>",
+        "MethodName": "bothSweepObjectsAreAccessibleToAnOperator",
+        "Outcome": "Pass",
+        "ApexClass": {
+          "Id": "<ID>",
+          "Name": "SmokeTests",
+          "NamespacePrefix": null
+        },
+        "RunTime": 1035,
+        "FullName": "SmokeTests.bothSweepObjectsAreAccessibleToAnOperator"
+      },
+      {
+        "Id": "<ID>",
+        "QueueItemId": "<ID>",
+        "StackTrace": null,
+        "Message": null,
+        "AsyncApexJobId": "<ID>",
+        "MethodName": "staleSweeperFlagExistsAndIsEnabled",
+        "Outcome": "Pass",
+        "ApexClass": {
+          "Id": "<ID>",
+          "Name": "SmokeTests",
+          "NamespacePrefix": null
+        },
+        "RunTime": 37,
+        "FullName": "SmokeTests.staleSweeperFlagExistsAndIsEnabled"
+      },
+      {
+        "Id": "<ID>",
+        "QueueItemId": "<ID>",
+        "StackTrace": null,
+        "Message": null,
+        "AsyncApexJobId": "<ID>",
+        "MethodName": "sweepQueryBuildsForTheDeployedThreshold",
+        "Outcome": "Pass",
+        "ApexClass": {
+          "Id": "<ID>",
+          "Name": "SmokeTests",
+          "NamespacePrefix": null
+        },
+        "RunTime": 561,
+        "FullName": "SmokeTests.sweepQueryBuildsForTheDeployedThreshold"
+      }
+    ]
+  },
+  "warnings": []
+}

@@ -1,0 +1,74 @@
+{
+  "status": 100,
+  "result": {
+    "summary": {
+      "failRate": "33%",
+      "failing": 1,
+      "hostname": "<HOSTNAME>",
+      "orgId": "<ORG_ID>",
+      "outcome": "Failed",
+      "passRate": "67%",
+      "passing": 2,
+      "skipped": 0,
+      "testRunId": "<RUN_ID>",
+      "testStartTime": "2026-12-08T00:41:07.000Z",
+      "testsRan": 3,
+      "userId": "<USER_ID>",
+      "username": "<USERNAME>",
+      "commandTime": "130 ms",
+      "testExecutionTime": "1218 ms",
+      "testTotalTime": "1218 ms"
+    },
+    "tests": [
+      {
+        "Id": "<ID>",
+        "QueueItemId": "<ID>",
+        "StackTrace": null,
+        "Message": null,
+        "AsyncApexJobId": "<ID>",
+        "MethodName": "bothSweepObjectsAreAccessibleToAnOperator",
+        "Outcome": "Pass",
+        "ApexClass": {
+          "Id": "<ID>",
+          "Name": "SmokeTests",
+          "NamespacePrefix": null
+        },
+        "RunTime": 723,
+        "FullName": "SmokeTests.bothSweepObjectsAreAccessibleToAnOperator"
+      },
+      {
+        "Id": "<ID>",
+        "QueueItemId": "<ID>",
+        "StackTrace": "External entry point\nClass.SmokeTests.staleSweeperFlagExistsAndIsEnabled: line 11, column 1",
+        "Message": "System.AssertException: Assertion Failed: Stale_Sweeper.Enabled__c is not true",
+        "AsyncApexJobId": "<ID>",
+        "MethodName": "staleSweeperFlagExistsAndIsEnabled",
+        "Outcome": "Fail",
+        "ApexClass": {
+          "Id": "<ID>",
+          "Name": "SmokeTests",
+          "NamespacePrefix": null
+        },
+        "RunTime": 33,
+        "FullName": "SmokeTests.staleSweeperFlagExistsAndIsEnabled"
+      },
+      {
+        "Id": "<ID>",
+        "QueueItemId": "<ID>",
+        "StackTrace": null,
+        "Message": null,
+        "AsyncApexJobId": "<ID>",
+        "MethodName": "sweepQueryBuildsForTheDeployedThreshold",
+        "Outcome": "Pass",
+        "ApexClass": {
+          "Id": "<ID>",
+          "Name": "SmokeTests",
+          "NamespacePrefix": null
+        },
+        "RunTime": 462,
+        "FullName": "SmokeTests.sweepQueryBuildsForTheDeployedThreshold"
+      }
+    ]
+  },
+  "warnings": []
+}
