@@ -10,6 +10,7 @@ two independent approvals: a released flag change and a custom permission.
 | Start a dry run | Yes | No | No |
 | Start an apply run (flag `Mode__c` = `APPLY`) | Yes | No | No |
 | Start an apply run (flag `Mode__c` = `DRY_RUN`) | No | No | No |
+| Undo the latest completed apply run (the flag does not matter) | Yes | No | No |
 | Read `Sweep_Run__c` and `Sweep_Chunk__c` | Yes | Yes | No |
 | Create and edit sweep records | Yes (edit: own runs) | No | No |
 | Delete sweep records | No | No | No |
@@ -27,10 +28,12 @@ Opportunity and read on Account from the profile (the Standard User profile has 
 |---|---|---|
 | `StaleSweepService` | `with sharing` | The entry point acts only within the caller's record access. |
 | `StaleSweepBatch` | `with sharing` | A sweep never touches a record that its operator cannot see. |
+| `SweepUndoService` | `with sharing` | Only a user who can see a run can ask to undo it. |
+| `SweepUndoBatch` | `with sharing` | Undo never touches a record that its operator cannot see. |
 | `FlagProvider` | `inherited sharing` | Reads only custom metadata, which has no record sharing. |
 | `SweepNotAllowedException` | `inherited sharing` | No data access. |
 | `TestDataFactory` | `inherited sharing` | Test setup only; each test chooses the running user. |
-| `StaleSweepServiceTest`, `StaleSweepBatchTest` | `with sharing` | Tests run the code under test as specific users. |
+| `StaleSweepServiceTest`, `StaleSweepBatchTest`, `SweepUndoServiceTest`, `SweepUndoBatchTest`, `SmokeTests` | `with sharing` | Tests run the code under test as specific users. |
 
 ## Access mode
 
@@ -50,3 +53,7 @@ sharing of the operator apply. There is one exception: `finish` reads the error 
   A stricter design writes the audit in system mode and gives operators read-only access.
 - **Administrators can bypass the service.** Anyone with Author Apex can run the batch class
   directly. That permission already allows changing any opportunity.
+- **Undo uses the access of the person who runs it.** A swept record that this person cannot see
+  is counted as a conflict. A record that this person can see but not edit is a failed row.
+- **Undo trusts the audit records.** The owner of a run can edit its `Records_JSON__c`. Undo still
+  changes only records that are `Closed Lost` and have the recorded modification time.
