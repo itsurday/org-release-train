@@ -28,7 +28,7 @@ public with sharing class StaleSweepBatch implements Database.Batchable<SObject>
     private final Date cutoff;
     private final Integer maxRecords;
 
-    private Integer candidates = 0;
+    private Integer candidateCount = 0;
     private Decimal candidateAmount = 0;
     private Integer updated = 0;
     private Integer failed = 0;
@@ -61,6 +61,17 @@ public with sharing class StaleSweepBatch implements Database.Batchable<SObject>
             ),
             AccessLevel.USER_MODE
         );
+        return candidates(cutoff, maxRecords);
+    }
+
+    /**
+     * The selection of a sweep, also used by the post-deploy smoke tests.
+     *
+     * @param cutoff opportunities last touched before this date are stale
+     * @param maxRecords the most records to select
+     * @return the stale open opportunities that the running user can see
+     */
+    public static Database.QueryLocator candidates(Date cutoff, Integer maxRecords) {
         return Database.getQueryLocator(
             [
                 SELECT Id, Amount
@@ -78,7 +89,7 @@ public with sharing class StaleSweepBatch implements Database.Batchable<SObject>
      * @param scope the selected opportunities of this chunk
      */
     public void execute(Database.BatchableContext context, List<Opportunity> scope) {
-        candidates += scope.size();
+        candidateCount += scope.size();
         for (Opportunity selected : scope) {
             candidateAmount += selected.Amount == null ? 0 : selected.Amount;
         }
@@ -93,20 +104,11 @@ public with sharing class StaleSweepBatch implements Database.Batchable<SObject>
      * @param context the batch context
      */
     public void finish(Database.BatchableContext context) {
-        Integer failedChunks = 0;
-        for (AsyncApexJob job : [
-            SELECT NumberOfErrors
-            FROM AsyncApexJob
-            WHERE Id = :context.getJobId()
-            WITH SYSTEM_MODE
-        ]) {
-            failedChunks = job.NumberOfErrors;
-        }
         Database.update(
             new Sweep_Run__c(
                 Id = runId,
-                Status__c = finalStatus(failedChunks),
-                Candidates__c = candidates,
+                Status__c = statusOfJob(context.getJobId()),
+                Candidates__c = candidateCount,
                 Candidate_Amount__c = candidateAmount,
                 Updated__c = updated,
                 Failed__c = failed,
@@ -114,6 +116,18 @@ public with sharing class StaleSweepBatch implements Database.Batchable<SObject>
             ),
             AccessLevel.USER_MODE
         );
+    }
+
+    /**
+     * @param jobId the batch job that is finishing
+     * @return the run status: Failed when any chunk of the job threw
+     */
+    public static String statusOfJob(Id jobId) {
+        Integer failedChunks = 0;
+        for (AsyncApexJob job : [SELECT NumberOfErrors FROM AsyncApexJob WHERE Id = :jobId WITH SYSTEM_MODE]) {
+            failedChunks = job.NumberOfErrors;
+        }
+        return finalStatus(failedChunks);
     }
 
     /** A chunk that threw rolled back whole, so its rows are in no counter: the run is not complete. */
@@ -190,7 +204,11 @@ public with sharing class StaleSweepBatch implements Database.Batchable<SObject>
         return JSON.serialize(rows);
     }
 
-    private static String describe(List<Database.Error> problems) {
+    /**
+     * @param problems the errors of one rejected row
+     * @return the errors as one line of text
+     */
+    public static String describe(List<Database.Error> problems) {
         List<String> texts = new List<String>();
         for (Database.Error problem : problems) {
             texts.add(problem.getStatusCode() + ' ' + problem.getMessage());

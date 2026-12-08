@@ -122,13 +122,7 @@ private with sharing class SweepUndoServiceTest {
     static void anotherOperatorCanUndoTheSweep() {
         User sweeper = operator();
         User colleague = operator();
-        List<Opportunity> records = TestDataFactory.staleOpportunities(1, colleague.Id);
-        Database.update(
-            new Account(Id = [SELECT AccountId FROM Opportunity WHERE Id = :records[0].Id WITH SYSTEM_MODE].AccountId, OwnerId = sweeper.Id),
-            AccessLevel.SYSTEM_MODE
-        );
-        records[0].OwnerId = sweeper.Id;
-        Database.update(records[0], AccessLevel.SYSTEM_MODE);
+        TestDataFactory.staleOpportunities(1, sweeper.Id);
         Id sweepRunId = TestDataFactory.applySweep(sweeper);
 
         Id undoRunId = undo(colleague, sweepRunId);
