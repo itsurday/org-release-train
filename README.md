@@ -4,7 +4,7 @@ An sf CLI release train for a Sales Salesforce org of a payroll, benefits and HR
 
 This is a personal portfolio project, not affiliated with any company.
 
-Status: the two orgs, the seed data and the sweeper's dry run and apply work. The other sections are
+Status: the two orgs, the seed data and the sweeper's dry run, apply and undo work. The other sections are
 filled in as the features land.
 
 ## Problem
@@ -44,6 +44,15 @@ bash scripts/sweep.sh rt-uat APPLY                        # refused while the fl
 
 The flag is the custom metadata record `Feature_Flag.Stale_Sweeper` (enabled, mode, stale days,
 record cap), so a change to it is a deployment. Who may do what: [docs/security.md](docs/security.md).
+
+### Undo a sweep
+
+```bash
+bash scripts/undo.sh rt-uat   # undoes the latest completed APPLY run; prints Restored/Conflicts/Failed
+```
+
+A record that someone edited after the sweep is not overwritten; it is counted as a conflict. A
+sweep can be undone once ([ADR 0008](docs/adr/0008-undo-restores-only-unchanged-records.md)).
 
 ### Seed data
 
@@ -87,6 +96,7 @@ Apex tests run in the UAT org:
 
 ```bash
 sf apex run test -o rt-uat --test-level RunLocalTests --code-coverage --result-format human --wait 20
+sf apex run test -o rt-uat --class-names SmokeTests --wait 10   # post-deploy checks only
 ```
 
 ## Demo

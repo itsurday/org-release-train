@@ -53,3 +53,17 @@ JSON.
 **Rejected or changed:** Changed after the first real run failed. With Apex on stdin, `sf` prints a
 prompt line before the JSON. The sweep had started, but the script crashed before it reported the run. It
 now parses from the first `{`. A syntax check could not show this; running it did.
+
+## 5. Testing that a later edit survives undo (2026-12-07)
+
+**Prompt:** Test that a record edited after the sweep is counted as a conflict and stays
+`Closed Lost`.
+
+**Produced:** The obvious test: sweep, update the record, undo. Written that way, the edit can fall
+in the same second as the sweep, and `LastModifiedDate` is only kept to the second.
+
+**Rejected or changed:** Changed before the first run. The test now waits for the next second
+before it edits, and edits only the description, so that the time is the single sign of the change.
+As a check on the test itself, the time comparison was removed from the batch once: the test failed
+(`Expected: Closed Lost, Actual: Prospecting`). The same limit applies in real use and is written
+down in [ADR 0008](adr/0008-undo-restores-only-unchanged-records.md).

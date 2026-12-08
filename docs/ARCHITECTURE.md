@@ -1,8 +1,9 @@
 # Architecture
 
 This is the design. Built so far: the org scripts (`scripts/`), the seed generator
-(`tools/release-train/src/seed`, command `seed-gen`) and the sweeper's dry run and apply, with its
-data model, flag and permissions. Undo and the release commands are built in later steps.
+(`tools/release-train/src/seed`, command `seed-gen`), the sweeper (dry run, apply and undo) with its
+data model, flag and permissions, and the Apex smoke tests. The release commands are built in later
+steps.
 
 ## Problem
 
@@ -33,7 +34,7 @@ safe: dry run by default, audited, reversible and gated.
  Inside each org
    StaleSweepService --> StaleSweepBatch (200 per chunk, ordered by AccountId)
    Sweep_Run__c  --< Sweep_Chunk__c (prior values as JSON, counts, errors)
-   SweepUndoBatch: restore only if unchanged since the sweep, else CONFLICT
+   SweepUndoService --> SweepUndoBatch: restore only if unchanged since the sweep, else CONFLICT
    Feature_Flag__mdt (Stale_Sweeper): mode, threshold, record cap
 ```
 
@@ -44,7 +45,8 @@ safe: dry run by default, audited, reversible and gated.
 | `StaleSweepService` | Selection rule, flag and permission checks, starts jobs. |
 | `StaleSweepBatch` | Dry run or apply. Apply re-checks each chunk, then writes ([ADR 0006](adr/0006-recheck-each-chunk-before-writing.md)). |
 | `FlagProvider` | Reads the feature flag. Tests replace it. |
-| `SweepUndoBatch` | Conflict-aware restore. |
+| `SweepUndoService` | Checks the permission and the run, starts one undo per sweep. |
+| `SweepUndoBatch` | Conflict-aware restore ([ADR 0008](adr/0008-undo-restores-only-unchanged-records.md)). |
 | `Sweep_Run__c`, `Sweep_Chunk__c` | Audit trail and the data needed for undo. |
 
 ## Data flow
