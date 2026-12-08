@@ -1,0 +1,13 @@
+{
+  "name": "FailedValidationError",
+  "message": "Failed to validate the deployment (<VALIDATE_JOB_ID>). Due To:\nFxFailTest.fails - System.AssertException: Assertion Failed: deliberate: Expected: 1, Actual: 2",
+  "exitCode": 1,
+  "context": "DeployMetadataValidate",
+  "data": {
+    "deployId": "<VALIDATE_JOB_ID>"
+  },
+  "warnings": [],
+  "code": "FailedValidationError",
+  "status": 1,
+  "commandName": "DeployMetadataValidate"
+}

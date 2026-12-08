@@ -1,0 +1,73 @@
+{
+  "status": 0,
+  "result": {
+    "checkOnly": true,
+    "completedDate": "2026-12-08T00:24:11.000Z",
+    "createdBy": "<ID>",
+    "createdByName": "User User",
+    "createdDate": "2026-12-08T00:24:10.000Z",
+    "details": {
+      "componentFailures": [
+        {
+          "changed": false,
+          "columnNumber": 66,
+          "componentType": "ApexClass",
+          "created": false,
+          "createdDate": "2026-12-08T00:24:11.000Z",
+          "deleted": false,
+          "fileName": "classes/FxBroken.cls",
+          "fullName": "FxBroken",
+          "lineNumber": 1,
+          "problem": "Variable does not exist: missing",
+          "problemType": "Error",
+          "success": false
+        }
+      ],
+      "componentSuccesses": [
+        {
+          "changed": true,
+          "componentType": "",
+          "created": false,
+          "createdDate": "2026-12-08T00:24:11.000Z",
+          "deleted": false,
+          "fileName": "package.xml",
+          "fullName": "package.xml",
+          "success": true
+        }
+      ],
+      "runTestResult": {
+        "numFailures": 0,
+        "numTestsRun": 0,
+        "totalTime": 0,
+        "codeCoverage": [],
+        "codeCoverageWarnings": [],
+        "failures": [],
+        "flowCoverage": [],
+        "flowCoverageWarnings": [],
+        "successes": []
+      }
+    },
+    "done": true,
+    "id": "<VALIDATE_JOB_ID>",
+    "ignoreWarnings": false,
+    "lastModifiedDate": "2026-12-08T00:24:11.000Z",
+    "numberComponentErrors": 1,
+    "numberComponentsDeployed": 0,
+    "numberComponentsTotal": 1,
+    "numberFiles": "4",
+    "numberTestErrors": 0,
+    "numberTestsCompleted": 0,
+    "numberTestsTotal": 0,
+    "rollbackOnError": true,
+    "runTestsEnabled": true,
+    "startDate": "2026-12-08T00:24:10.000Z",
+    "status": "Failed",
+    "success": false,
+    "zipSize": "467",
+    "deployExtensionResults": [],
+    "files": []
+  },
+  "warnings": [
+    "ApexClass, FxBroken, returned from org, but not found in the local project"
+  ]
+}

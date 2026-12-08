@@ -1,0 +1,13 @@
+{
+  "name": "FailedValidationError",
+  "message": "Failed to validate the deployment (<VALIDATE_JOB_ID>). Due To:\nError in FxBroken - Variable does not exist: missing (1:66)\r\n\r\n1 component error(s)",
+  "exitCode": 1,
+  "context": "DeployMetadataValidate",
+  "data": {
+    "deployId": "<VALIDATE_JOB_ID>"
+  },
+  "warnings": [],
+  "code": "FailedValidationError",
+  "status": 1,
+  "commandName": "DeployMetadataValidate"
+}

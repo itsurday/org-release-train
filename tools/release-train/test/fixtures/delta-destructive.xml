@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>Opportunity.Closed_Reason__c</members>
+        <members>Opportunity.Legacy_Stale_Check__c</members>
+        <name>CustomField</name>
+    </types>
+    <version>68.0</version>
+</Package>

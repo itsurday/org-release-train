@@ -1,0 +1,81 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import type { Deps, Files } from '../src/context.js';
+import type { ExecResult } from '../src/sf/runSf.js';
+
+export const fixture = (name: string): string =>
+  readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
+
+export const ok = (stdout = ''): ExecResult => ({ status: 0, stdout, stderr: '' });
+export const fail = (stdout = '', stderr = ''): ExecResult => ({ status: 1, stdout, stderr });
+
+export const ROOT = 'repo';
+export const HEAD_SHA = 'b'.repeat(40);
+export const BASE_SHA = 'a'.repeat(40);
+const EMPTY_MANIFEST = '<Package xmlns="http://soap.sforce.com/2006/04/metadata"><version>68.0</version></Package>';
+
+export function memoryFiles(): Files & { store: Map<string, string> } {
+  const store = new Map<string, string>();
+  return {
+    store,
+    read: (path) => store.get(path),
+    write: (path, content) => void store.set(path, content),
+    exists: (path) => store.has(path),
+    resetDir: (path) => {
+      for (const key of store.keys()) if (key.startsWith(path)) store.delete(key);
+    },
+  };
+}
+
+export interface FakeOptions {
+  /** package.xml that the fake delta plugin writes. */
+  changed?: string;
+  /** destructiveChanges.xml that the fake delta plugin writes. */
+  deleted?: string;
+  /** Answers by command, for example `project deploy validate`. */
+  sf?: Record<string, ExecResult>;
+  head?: string;
+}
+
+/** Fake git, sf and file system. `calls` holds every sf command line. */
+export function fakeDeps(options: FakeOptions = {}) {
+  const files = memoryFiles();
+  const calls: { args: string[]; cwd: string }[] = [];
+  const output: string[] = [];
+  const state = { head: options.head ?? HEAD_SHA };
+  const deps: Deps = {
+    root: ROOT,
+    files,
+    log: (line) => void output.push(line),
+    now: () => new Date('2026-12-07T12:00:00.000Z'),
+    exec: (program, args, cwd) => {
+      if (program === 'git') {
+        if (args[0] === 'rev-parse') {
+          return ok(`${args.at(-1)?.startsWith('base') ? BASE_SHA : state.head}\n`);
+        }
+        if (args[0] === 'tag') return ok('');
+        if (args[1]?.endsWith('sfdx-project.json')) return ok('{}');
+        if (args[1]?.endsWith('test-map.json')) return ok('{}');
+        return fail();
+      }
+      calls.push({ args, cwd });
+      const command = args.slice(0, 3).join(' ');
+      if (command === 'sgd source delta') {
+        const out = args[args.indexOf('--output-dir') + 1] ?? '';
+        files.write(join(out, 'package', 'package.xml'), options.changed ?? fixture('delta-package.xml'));
+        files.write(join(out, 'destructiveChanges', 'destructiveChanges.xml'), options.deleted ?? EMPTY_MANIFEST);
+        return ok('{"status":0,"result":{}}');
+      }
+      if (command === 'data export bulk') {
+        files.write(args[args.indexOf('--output-file') + 1] ?? '', '"Id"\n');
+        return options.sf?.[command] ?? ok(fixture('export-bulk.json'));
+      }
+      const answer = options.sf?.[command];
+      if (answer) return answer;
+      if (command === 'project deploy validate') return ok(fixture('spike-validate.json'));
+      if (command === 'project deploy quick') return ok(fixture('spike-quick.json'));
+      throw new Error(`unexpected sf command: ${command}`);
+    },
+  };
+  return { deps, files, calls, output, state };
+}

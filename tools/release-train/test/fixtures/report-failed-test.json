@@ -1,0 +1,92 @@
+{
+  "status": 0,
+  "result": {
+    "checkOnly": true,
+    "completedDate": "2026-12-08T00:24:21.000Z",
+    "createdBy": "<ID>",
+    "createdByName": "User User",
+    "createdDate": "2026-12-08T00:24:17.000Z",
+    "details": {
+      "componentSuccesses": [
+        {
+          "changed": true,
+          "componentType": "ApexClass",
+          "created": true,
+          "createdDate": "2026-12-08T00:24:21.000Z",
+          "deleted": false,
+          "fileName": "classes/FxFailTest.cls",
+          "fullName": "FxFailTest",
+          "id": "<CLASS_ID>",
+          "success": true
+        },
+        {
+          "changed": true,
+          "componentType": "",
+          "created": false,
+          "createdDate": "2026-12-08T00:24:21.000Z",
+          "deleted": false,
+          "fileName": "package.xml",
+          "fullName": "package.xml",
+          "success": true
+        }
+      ],
+      "runTestResult": {
+        "failures": [
+          {
+            "id": "<CLASS_ID>",
+            "message": "System.AssertException: Assertion Failed: deliberate: Expected: 1, Actual: 2",
+            "methodName": "fails",
+            "name": "FxFailTest",
+            "namespace": null,
+            "packageName": "FxFailTest",
+            "stackTrace": "Class.FxFailTest.fails: line 1, column 1",
+            "time": 40,
+            "type": "Class"
+          }
+        ],
+        "numFailures": 1,
+        "numTestsRun": 1,
+        "totalTime": 68,
+        "codeCoverage": [],
+        "codeCoverageWarnings": [],
+        "flowCoverage": [],
+        "flowCoverageWarnings": [],
+        "successes": []
+      },
+      "componentFailures": []
+    },
+    "done": true,
+    "id": "<VALIDATE_JOB_ID>",
+    "ignoreWarnings": false,
+    "lastModifiedDate": "2026-12-08T00:24:21.000Z",
+    "numberComponentErrors": 0,
+    "numberComponentsDeployed": 1,
+    "numberComponentsTotal": 1,
+    "numberFiles": "4",
+    "numberTestErrors": 1,
+    "numberTestsCompleted": 0,
+    "numberTestsTotal": 1,
+    "rollbackOnError": true,
+    "runTestsEnabled": true,
+    "startDate": "2026-12-08T00:24:20.000Z",
+    "status": "Failed",
+    "success": false,
+    "zipSize": "497",
+    "deployExtensionResults": [],
+    "files": [
+      {
+        "fullName": "FxFailTest",
+        "type": "ApexClass",
+        "state": "Created",
+        "filePath": "<PROJECT_DIR>\\force-app\\main\\default\\classes\\FxFailTest.cls"
+      },
+      {
+        "fullName": "FxFailTest",
+        "type": "ApexClass",
+        "state": "Created",
+        "filePath": "<PROJECT_DIR>\\force-app\\main\\default\\classes\\FxFailTest.cls-meta.xml"
+      }
+    ]
+  },
+  "warnings": []
+}
