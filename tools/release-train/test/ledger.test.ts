@@ -46,8 +46,9 @@ describe('ledger', () => {
     expect(files.read(path)).toBe(content);
   });
 
-  // Joined at run time, so that a repository search for org IDs finds nothing.
+  // Joined at run time, so that a repository search for org IDs or usernames finds nothing.
   const fakeOrgId = ['00', 'DEm000001abcd'].join('');
+  const fakeUsername = ['test-abc', 'example.com'].join('@');
 
   it('removes session tokens and home folders from messages', () => {
     expect(scrub(`Bad token ${fakeOrgId}!AQEAQ.fake_token-part end`)).toBe('Bad token <token> end');
@@ -57,7 +58,7 @@ describe('ledger', () => {
   });
 
   it('removes usernames and org IDs from messages', () => {
-    expect(scrub(`No auth for test-abc@example.com in ${fakeOrgId}EAA`)).toBe(
+    expect(scrub(`No auth for ${fakeUsername} in ${fakeOrgId}EAA`)).toBe(
       'No auth for <username> in <org-id>',
     );
   });
