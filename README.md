@@ -149,6 +149,23 @@ and `--allow-destructive`, as in a release. Design and limits:
 
 `report --ledger <path>` reads another ledger; a relative path starts at `tools/release-train`.
 
+### Report: sweep runs by result
+
+Sales ops reads the results in a standard Salesforce report. The report is **configured, not built**:
+a custom report type, a report folder and a summary report, with no custom code. It ships through the
+release train like any other metadata (release `v1.3.0`).
+
+To open it: App Launcher, **Reports**, **All Folders**, **Release Train**, **Sweep runs by result**.
+
+```bash
+sf org open -o rt-prod-like -p lightning/o/Report/home
+```
+
+- Rows are grouped by Kind (`SWEEP`, `UNDO`) and then by Mode, newest first, with no date filter.
+- The folder is shared with all internal users, view only. Running the report needs Run Reports from
+  the profile and access to `Sweep_Run__c`, which `Stale_Sweep_Viewer` and `Stale_Sweep_Operator`
+  grant ([ADR 0013](docs/adr/0013-share-the-report-folder-view-only.md)).
+
 ### Seed data
 
 The generator is seeded (mulberry32): the same size and as-of date give byte-identical CSV files in
