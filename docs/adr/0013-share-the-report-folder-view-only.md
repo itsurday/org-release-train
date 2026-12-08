@@ -24,7 +24,8 @@ be kept up to date.
 ## Consequences
 
 - Every internal user can see that the folder and the report exist.
-- A user who can run reports but has no access to `Sweep_Run__c` gets no rows.
+- Checked on `rt-uat` with a Standard User: with `Stale_Sweep_Viewer` the report returns every run;
+  without it the Reports API refuses the request (`FORBIDDEN`).
 - The profile must allow Run Reports. The permission sets do not grant it.
 - If the report definition itself became sensitive, option 2 would be the next step.
 - In report metadata for a custom report type, columns are written `Object$Field`, not

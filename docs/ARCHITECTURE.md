@@ -49,6 +49,7 @@ safe: dry run by default, audited, reversible and gated.
 | `SweepUndoService` | Checks the permission and the run, starts one undo per sweep. |
 | `SweepUndoBatch` | Conflict-aware restore ([ADR 0008](adr/0008-undo-restores-only-unchanged-records.md)). |
 | `Sweep_Run__c`, `Sweep_Chunk__c` | Audit trail and the data needed for undo. |
+| Report "Sweep runs by result" | Sales ops reads runs and counts. Standard reporting, configured, no code ([ADR 0013](adr/0013-share-the-report-folder-view-only.md)). |
 
 ## Data flow
 

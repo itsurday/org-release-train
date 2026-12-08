@@ -51,6 +51,13 @@ npm run train -- promote --target rt-prod-like --to v1.2.0
 npm run train -- smoke --target rt-prod-like
 bash scripts/schedule.sh rt-prod-like
 
-# 10. Release metrics
+# 10. v1.3.0: the configured report. No Apex changes, so the weekly job can stay scheduled.
+npm run train -- plan --from v1.2.0 --to v1.3.0
+npm run train -- validate --target rt-uat --from v1.2.0 --to v1.3.0
+npm run train -- validate --target rt-prod-like --from v1.2.0 --to v1.3.0
+npm run train -- promote --target rt-prod-like --to v1.3.0
+npm run train -- smoke --target rt-prod-like
+
+# 11. Release metrics
 npm run train -- report
 GUIDE
