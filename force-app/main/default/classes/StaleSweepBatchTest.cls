@@ -138,7 +138,8 @@ private with sharing class StaleSweepBatchTest {
         sweep(caller, run);
         Test.stopTest();
 
-        Assert.areEqual(2000, sweptCount());
+        // Deliberately impossible: this branch exists to show that validation stops a bad release.
+        Assert.areEqual(2001, sweptCount(), 'demo/broken: this assertion cannot pass');
         assertUnchanged(healthy);
         Sweep_Run__c result = reload(run);
         Assert.areEqual('Completed', result.Status__c);
