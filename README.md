@@ -1,5 +1,7 @@
 # Org Release Train
 
+[![CI](https://github.com/itsurday/org-release-train/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/itsurday/org-release-train/actions/workflows/ci.yml)
+
 An sf CLI release train for the Sales Salesforce org of a payroll, benefits and HR platform for small
 businesses. It ships an Apex stale-pipeline sweeper in planned releases, then shows validate and quick
 deploy, a destructive change, a failed validation, a roll-forward recovery and measured impact.
@@ -211,6 +213,25 @@ Apex tests run in an org:
 sf apex run test -o rt-uat --test-level RunLocalTests --code-coverage --result-format human --wait 20
 sf apex run test -o rt-uat --class-names SmokeTests --wait 10   # post-deploy checks only
 ```
+
+## Continuous integration
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) has two jobs.
+
+| Job | Runs on | Does |
+|---|---|---|
+| `cli` | Pull requests, pushes to `main`, manual runs | On Node 20: `npm ci`, lint, type check, tests with coverage, and the test of the CI log filter |
+| `salesforce` | Pushes to `main` and manual runs | Signs in to a Dev Hub, creates a one-day scratch org, deploys `force-app` and runs all local Apex tests |
+
+The `salesforce` job does not run on pull requests because it needs a secret: the sign-in URL of the
+Dev Hub (`SFDX_AUTH_URL_DEVHUB`). A pull request can change the code that a job runs, so no pull
+request gets the secret. The cost: Salesforce failures show only after a merge.
+
+The scratch org is deleted after every run, also when the deploy or a test fails. CI never deploys to
+`rt-uat` or `rt-prod-like`; releases still go through the train by hand.
+
+The log of a public repository is public, so [`scripts/ci-org.sh`](scripts/ci-org.sh) keeps usernames,
+org IDs and domains out of it ([ADR 0014](docs/adr/0014-ci-with-a-throwaway-scratch-org.md)).
 
 ## Demo
 

@@ -44,6 +44,8 @@ only_masks() { ! grep -qv '^::add-mask::' <<<"$output"; }
 run() { # run <subcommand>: sets $output and $status
   status=0
   output=$(printf '%s' "$FAKE_AUTH" | bash scripts/ci-org.sh "$1" 2>&1) || status=$?
+  # Git Bash on Windows can warn about /tmp when it starts; that line is not from the script.
+  output=$(grep -v '^bash[.]exe: warning:' <<<"$output" || true)
 }
 
 for command in login create; do

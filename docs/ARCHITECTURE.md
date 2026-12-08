@@ -68,6 +68,7 @@ safe: dry run by default, audited, reversible and gated.
 | CLI | Orgs | `sf` as a child process with `--json`; org aliases only, no credentials in code |
 | CLI | git | tags and commit hashes define a release |
 | CLI | sfdx-git-delta | `sf sgd source delta` writes manifests into `.release/` (ignored by git) |
+| GitHub Actions | Dev Hub and a one-day scratch org | Auth URL from a repository secret; full deploy and Apex tests, then delete ([ADR 0014](adr/0014-ci-with-a-throwaway-scratch-org.md)) |
 
 ## Quality attributes
 

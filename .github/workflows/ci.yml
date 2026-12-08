@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cli:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: tools/release-train
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: tools/release-train/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test -- --coverage
+      - name: Test the CI log filter
+        working-directory: .
+        run: bash scripts/ci-org.test.sh
+
+  # Needs the Dev Hub secret, so it never runs for a pull request (ADR 0014).
+  salesforce:
+    if: github.event_name != 'pull_request'
+    needs: cli
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SF_DISABLE_TELEMETRY: 'true'
+      SF_AUTOUPDATE_DISABLE: 'true'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # The Salesforce CLI needs Node 22 or later; the release-train CLI is tested on Node 20 above.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm install --global @salesforce/cli@2
+      - name: Sign in to the Dev Hub
+        env:
+          SFDX_AUTH_URL: ${{ secrets.SFDX_AUTH_URL_DEVHUB }}
+        run: printf '%s' "$SFDX_AUTH_URL" | bash scripts/ci-org.sh login
+      - name: Create a one-day scratch org
+        run: bash scripts/ci-org.sh create
+      - name: Deploy
+        run: sf project deploy start --target-org ci
+      - name: Run Apex tests
+        run: sf apex run test --target-org ci --test-level RunLocalTests --code-coverage --result-format human --wait 20
+      - name: Delete the scratch org
+        if: always()
+        run: sf org delete scratch --target-org ci --no-prompt
