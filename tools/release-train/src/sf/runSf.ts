@@ -18,13 +18,16 @@ export class SfError extends Error {
   readonly jobId: string | null;
   readonly componentErrors: string[];
   readonly testFailures: string[];
+  /** The `result` that `sf` printed with the failure, when it printed one. */
+  readonly result: unknown;
 
-  constructor(message: string, details: Partial<DeployOutcome> = {}) {
+  constructor(message: string, details: Partial<DeployOutcome> & { result?: unknown } = {}) {
     super(message);
     this.name = 'SfError';
     this.jobId = details.jobId ?? null;
     this.componentErrors = details.componentErrors ?? [];
     this.testFailures = details.testFailures ?? [];
+    this.result = details.result;
   }
 
   /** The message followed by each component error and test failure. */
@@ -84,6 +87,7 @@ export function runSf(exec: Exec, args: string[], cwd: string): unknown {
   throw new SfError(json.message ?? `sf ${args.slice(0, 3).join(' ')} failed`, {
     ...details,
     jobId: details.jobId ?? json.data?.deployId ?? json.data?.jobId ?? null,
+    result: json.result,
   });
 }
 

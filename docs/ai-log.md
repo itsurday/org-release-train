@@ -82,3 +82,19 @@ answers with a job ID and a text message; the details come from `sf project depl
 failing outputs were recorded as fixtures before the parser was written. A delta that only deletes
 has no `force-app` folder, so `sf` refused it: all unit tests passed, and the first real validation
 of a field deletion failed.
+
+## 7. Planning a recovery (2026-12-07)
+
+**Prompt:** Build `planRecovery` from the delta between the last good tag and the bad ref: redeploy
+changed components, delete added ones, restore deleted ones with a warning.
+
+**Produced:** The request reads as if one delta were enough. It is not: the package manifest of
+sfdx-git-delta lists added and changed components together. The tempting shortcuts were to treat
+every entry as changed, or to work out additions from file paths.
+
+**Rejected or changed:** Both rejected. Treating all as changed would leave the bad release's new
+components in the org; mapping paths to components repeats the delta plugin. The delta is now built
+in both directions, and what the reverse delta would delete is what was added
+([ADR 0010](adr/0010-recover-from-a-worktree-of-the-tag.md)). A drill on the UAT org then proved the
+path: a release with a bad threshold and one extra class passed validation, failed `smoke`, and
+`recover` restored the flag and deleted the class.

@@ -55,12 +55,15 @@ export function fakeDeps(options: FakeOptions = {}) {
       if (program === 'git') {
         git.push(args);
         if (args[0] === 'rev-parse') {
-          return ok(`${/^(base|refs\/tags\/)/.test(args.at(-1) ?? '') ? BASE_SHA : state.head}\n`);
+          const ref = (args.at(-1) ?? '').replace('^{commit}', '');
+          // As in git, a full commit hash is its own answer.
+          if (/^[0-9a-f]{40}$/.test(ref)) return ok(`${ref}\n`);
+          return ok(`${/^(base|refs[/]tags[/])/.test(ref) ? BASE_SHA : state.head}\n`);
         }
         if (args[0] === 'worktree') return ok();
         if (args[0] === 'log') return ok('2026-12-07T10:00:00+00:00\n');
         if (args[0] === 'tag') return ok('');
-        if (args[1]?.endsWith('sfdx-project.json')) return ok('{}');
+        if (args[1]?.endsWith('sfdx-project.json')) return ok('{"sourceApiVersion":"68.0"}');
         if (args[1]?.endsWith('test-map.json')) return ok('{}');
         return fail();
       }

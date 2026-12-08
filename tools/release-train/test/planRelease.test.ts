@@ -26,7 +26,7 @@ describe('planRelease', () => {
     expect(plan.outputDir).toBe(join(ROOT, '.release', HEAD_SHA));
     expect(plan.apexClasses).toContain('StaleSweepBatch');
     expect(plan.deleted).toHaveLength(2);
-    expect(files.read(join(plan.outputDir, 'sfdx-project.json'))).toBe('{}');
+    expect(files.read(join(plan.outputDir, 'sfdx-project.json'))).toBe('{"sourceApiVersion":"68.0"}');
     expect(calls[0]?.args).toEqual(
       expect.arrayContaining(['--from', BASE_SHA, '--to', HEAD_SHA, '--generate-delta']),
     );

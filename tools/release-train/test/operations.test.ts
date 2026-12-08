@@ -87,7 +87,7 @@ describe('recover', () => {
     const tree = join(ROOT, '.release', 'recover-v1.0.0');
     expect(calls[2]?.cwd).toBe(tree);
     expect(git).toContainEqual(['worktree', 'add', '--detach', tree, BASE_SHA]);
-    expect(git.at(-1)).toEqual(['worktree', 'remove', '--force', tree]);
+    expect(git.findLast((a) => a[0] === 'worktree')).toEqual(['worktree', 'remove', '--force', tree]);
     expect(ledger().slice(2)).toMatchObject([
       { step: 'smoke', result: 'SUCCEEDED', sha: BASE_SHA },
       { step: 'recover', result: 'SUCCEEDED', sha: BASE_SHA, fromSha: HEAD_SHA, jobId: '<QUICK_JOB_ID>' },
@@ -109,12 +109,12 @@ describe('recover', () => {
 
   it('warns that a restored component comes back without data', () => {
     const field = manifest('CustomField', 'Opportunity.Old__c');
-    const { deps, output } = released({
+    const { deps, output } = setup({
       sf: smokeOk(),
       changed: (from) => (from === HEAD_SHA ? field : FLAG),
       deleted: (from) => (from === BASE_SHA ? field : '<Package/>'),
     });
-    runRecover(RECOVER, deps);
+    runRecover([...RECOVER, '--from', 'HEAD'], deps);
     expect(output.join('\n')).toContain('metadata restored, data NOT restored (see ADR 0003)');
   });
 
@@ -133,7 +133,7 @@ describe('recover', () => {
     const { deps, ledger, git } = released({ sf: { ...smokeOk(), 'data query --query': badFlag() }, changed: FLAG });
     expect(() => runRecover(RECOVER, deps)).toThrow('deployed, but smoke failed');
     expect(ledger().at(-1)).toMatchObject({ step: 'recover', result: 'FAILED', jobId: '<QUICK_JOB_ID>' });
-    expect(git.at(-1)?.slice(0, 2)).toEqual(['worktree', 'remove']);
+    expect(git.findLast((a) => a[0] === 'worktree')?.slice(0, 2)).toEqual(['worktree', 'remove']);
   });
 
   it('needs to know the bad commit', () => {

@@ -4,7 +4,7 @@ import type { Deps } from '../context.js';
 import { exportPath } from '../core/gates.js';
 import { resolveSha } from '../git.js';
 import { runSf, SfError } from '../sf/runSf.js';
-import { ORG, recordStep, required } from './shared.js';
+import { NO_CHANGES, ORG, recordStep, required } from './shared.js';
 
 /** An API name. Nothing else may reach the query or the file name. */
 const API_NAME = /^[A-Za-z]\w*$/;
@@ -41,12 +41,7 @@ export function runExport(args: string[], deps: Deps): void {
       step: 'export',
       target,
       sha: resolveSha(deps, 'HEAD'),
-      fromSha: null,
-      testLevel: null,
-      changedCount: 0,
-      deletedCount: 0,
-      deletedFields: [],
-      deletedObjects: [],
+      ...NO_CHANGES,
       exportedField,
     },
     () => {

@@ -3,7 +3,7 @@
 This is the design. Built so far: the org scripts (`scripts/`), the seed generator
 (`tools/release-train/src/seed`, command `seed-gen`), the sweeper (dry run, apply and undo) with its
 data model, flag and permissions, the Apex smoke tests, and the release commands `plan`, `validate`,
-`promote` and `export` with the ledger. `smoke`, `recover`, `impact` and `report` are not built yet.
+`promote`, `export`, `smoke`, `recover`, `impact` and `report` with the ledger.
 
 ## Problem
 
@@ -41,7 +41,7 @@ safe: dry run by default, audited, reversible and gated.
 | Component | Responsibility |
 |---|---|
 | Commands (`tools/release-train`) | Read arguments, call `sf` and git, write the ledger. Thin. |
-| Decision modules (`chooseTestLevel`, `parseDeployResult`, `gates`, later `planRecovery`) | All decisions. No IO, so they are unit tested with fixtures. |
+| Decision modules (`chooseTestLevel`, `parseDeployResult`, `parseTestRun`, `flagCheck`, `gates`, `planRecovery`, `report`, `impactTable`) | All decisions. No IO, so they are unit tested with fixtures. |
 | `planRelease`, `ledger` | Build the delta and keep the release history, through injected process and file access. |
 | `sf/runSf` | The only place that starts `sf`: parses `--json` and turns failures into a typed error. |
 | `StaleSweepService` | Selection rule, flag and permission checks, starts jobs. |
@@ -74,7 +74,7 @@ safe: dry run by default, audited, reversible and gated.
 |---|---|---|
 | Safety | No records closed by accident | Default `DRY_RUN`; apply needs the flag and a custom permission; record cap per run |
 | Recoverability (data) | Undo never overwrites later edits | Prior values per chunk; conflict check on `LastModifiedDate` |
-| Recoverability (metadata) | Bad release replaced in under 15 minutes | `recover` redeploys the last good tag; the ledger records the time |
+| Recoverability (metadata) | Bad release replaced in under 15 minutes | `recover` redeploys the last good tag ([ADR 0010](adr/0010-recover-from-a-worktree-of-the-tag.md)); the ledger records the time |
 | Release safety | Nothing unvalidated reaches prod-like | `promote` needs a successful validation job for the same commit and org; only committed files are deployed ([ADR 0009](adr/0009-deploy-the-commit-and-gate-on-the-ledger.md)) |
 | Scale | 20k candidates, 0 limit exceptions | Batch size 200; a constant number of queries and one DML per object per chunk; only counters are stateful |
 | Lock contention | No `UNABLE_TO_LOCK_ROW` in the demo run | Scope ordered by `AccountId`; row failures captured, not thrown |

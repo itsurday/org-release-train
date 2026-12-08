@@ -3,7 +3,7 @@ import type { Deps } from '../context.js';
 import { deletionProblem, exportPath, type DeletionRequest } from '../core/gates.js';
 import { appendEntry, LEDGER_PATH, readLedger, type LedgerEntry, type NewEntry } from '../core/ledger.js';
 import { tagAt } from '../git.js';
-import { SfError } from '../sf/runSf.js';
+import { runSf, SfError } from '../sf/runSf.js';
 
 /**
  * The value of a required option.
@@ -29,6 +29,22 @@ export function checkDeletions(deps: Deps, request: Omit<DeletionRequest, 'entri
     hasExport: (field) => deps.files.exists(join(deps.root, exportPath(field))),
   });
   if (problem) throw new Error(problem);
+}
+
+/** The ledger fields of a step that deploys and deletes nothing. */
+export const NO_CHANGES = {
+  fromSha: null,
+  testLevel: null,
+  changedCount: 0,
+  deletedCount: 0,
+  deletedFields: [],
+  deletedObjects: [],
+};
+
+/** The records of a SOQL query on an org. */
+export function queryRecords(deps: Deps, soql: string, target: string): unknown[] {
+  const result = runSf(deps.exec, ['data', 'query', '--query', soql, '--target-org', target], deps.root);
+  return (result as { records?: unknown[] } | undefined)?.records ?? [];
 }
 
 type StepFields = Omit<NewEntry, 'tag' | 'startedAt' | 'endedAt' | 'result' | 'jobId' | 'message'>;

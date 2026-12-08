@@ -11,7 +11,7 @@ export interface LedgerEntry {
   sha: string;
   fromSha: string | null;
   target: string;
-  step: 'validate' | 'promote' | 'export';
+  step: 'validate' | 'promote' | 'export' | 'smoke' | 'recover';
   startedAt: string;
   endedAt: string;
   durationMs: number;
@@ -56,6 +56,13 @@ export function readLedger(files: Files, path: string): LedgerEntry[] {
   }
   if (!Array.isArray(entries)) throw new Error(`the ledger ${path} is not a JSON array; fix it first`);
   return entries as LedgerEntry[];
+}
+
+/** The commit that the last successful promotion or recovery put on an org, if the ledger has one. */
+export function deployedSha(entries: LedgerEntry[], target: string): string | undefined {
+  return entries.findLast(
+    (e) => (e.step === 'promote' || e.step === 'recover') && e.target === target && e.result === 'SUCCEEDED',
+  )?.sha;
 }
 
 /** Adds one entry at the end. Earlier entries are never changed. */

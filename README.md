@@ -5,8 +5,8 @@ An sf CLI release train for a Sales Salesforce org of a payroll, benefits and HR
 This is a personal portfolio project, not affiliated with any company.
 
 Status: the two orgs, the seed data, the sweeper's dry run, apply and undo, and the release commands
-`plan`, `validate`, `promote` and `export` work. The other sections are filled in as the features
-land.
+`plan`, `validate`, `promote`, `export`, `smoke`, `recover`, `impact` and `report` work. The tagged
+release story has not been run yet. The other sections are filled in as the features land.
 
 ## Problem
 
@@ -74,10 +74,28 @@ release that deletes a custom field also needs an export and `--allow-destructiv
 npm run train -- export --target rt-uat --object Opportunity --field Legacy_Stale_Check__c
 ```
 
-Each `validate`, `promote` and `export` that runs is added to `releases/ledger.json`, including
+Each `validate`, `promote`, `export`, `smoke` and `recover` that runs is added to `releases/ledger.json`, including
 failures. The tests to run come from [config/test-map.json](config/test-map.json); a changed Apex
 class without an entry means all local tests. How the gates work, and their limits:
 [ADR 0009](docs/adr/0009-deploy-the-commit-and-gate-on-the-ledger.md).
+
+### Check, recover and measure
+
+```bash
+npm run train -- smoke --target rt-uat                       # SmokeTests and the flag values
+npm run train -- recover --target rt-uat --to v1.1.0         # roll forward to the last good tag
+npm run train -- impact --target rt-uat --threshold 90 --label uat-check   # one row in docs/impact.md
+npm run train -- report                                      # release metrics; no org
+```
+
+`smoke` exits 1 when an Apex smoke test fails, or the flag record is missing, has an unknown mode, a
+threshold outside 30 to 365 days or a record cap above 50,000. `recover` takes the bad commit from the
+ledger (or `--from <ref>`), redeploys the tag's versions of what changed, deletes what was added and
+runs `smoke`. **It never restores data.** Deleting a field that the bad release added needs an export
+and `--allow-destructive`, as in a release. Design and limits:
+[ADR 0010](docs/adr/0010-recover-from-a-worktree-of-the-tag.md).
+
+`report --ledger <path>` reads another ledger; a relative path starts at `tools/release-train`.
 
 ### Seed data
 
