@@ -79,6 +79,53 @@ public inherited sharing class TestDataFactory {
         return records;
     }
 
+    /** Stands in for the platform's context when a test drives a batch by hand. */
+    public class FakeContext implements Database.BatchableContext {
+        public Id getJobId() {
+            return null;
+        }
+
+        public Id getChildJobId() {
+            return null;
+        }
+    }
+
+    /**
+     * Runs an APPLY sweep as the caller, one chunk of 200 at a time. Driven by hand, so a test can
+     * still start one asynchronous job of its own.
+     *
+     * @return the Id of the completed Sweep_Run__c
+     */
+    public static Id applySweep(User caller) {
+        Sweep_Run__c run = new Sweep_Run__c(Kind__c = 'SWEEP', Mode__c = 'APPLY', Status__c = 'Queued');
+        System.runAs(caller) {
+            Database.insert(run, AccessLevel.USER_MODE);
+            StaleSweepBatch batch = new StaleSweepBatch(run.Id, 'APPLY', Date.today().addDays(-STALE_DAYS), 25000);
+            List<Opportunity> chunk = new List<Opportunity>();
+            Database.QueryLocatorIterator iterator = batch.start(new FakeContext()).iterator();
+            while (iterator.hasNext()) {
+                chunk.add((Opportunity) iterator.next());
+                if (chunk.size() == 200 || !iterator.hasNext()) {
+                    batch.execute(new FakeContext(), chunk);
+                    chunk = new List<Opportunity>();
+                }
+            }
+            batch.finish(new FakeContext());
+        }
+        return run.Id;
+    }
+
+    /**
+     * LastModifiedDate is kept to the second. A test that edits a record after a sweep waits here
+     * first, so that the edit gets a later time.
+     */
+    public static void waitForNextSecond() {
+        Long second = System.now().getTime() / 1000;
+        while (System.now().getTime() / 1000 == second) {
+            continue;
+        }
+    }
+
     /** @return an in-memory flag record */
     public static Feature_Flag__mdt flag(Boolean enabled, String mode) {
         return new Feature_Flag__mdt(

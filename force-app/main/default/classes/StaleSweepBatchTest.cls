@@ -2,16 +2,6 @@
 private with sharing class StaleSweepBatchTest {
     private static final Integer CHUNK_SIZE = 200;
 
-    private class FakeContext implements Database.BatchableContext {
-        public Id getJobId() {
-            return null;
-        }
-
-        public Id getChildJobId() {
-            return null;
-        }
-    }
-
     /** Makes the database reject one row, by blanking a required field just before the write. */
     private class RejectingWriter extends StaleSweepBatch.OpportunityWriter {
         private final Id rejected;
@@ -47,7 +37,7 @@ private with sharing class StaleSweepBatchTest {
 
     private static List<Opportunity> selected(StaleSweepBatch batch) {
         List<Opportunity> records = new List<Opportunity>();
-        Database.QueryLocatorIterator iterator = batch.start(new FakeContext()).iterator();
+        Database.QueryLocatorIterator iterator = batch.start(new TestDataFactory.FakeContext()).iterator();
         while (iterator.hasNext()) {
             records.add((Opportunity) iterator.next());
         }
@@ -60,14 +50,14 @@ private with sharing class StaleSweepBatchTest {
         for (Opportunity record : scope) {
             chunk.add(record);
             if (chunk.size() == CHUNK_SIZE) {
-                batch.execute(new FakeContext(), chunk);
+                batch.execute(new TestDataFactory.FakeContext(), chunk);
                 chunk = new List<Opportunity>();
             }
         }
         if (!chunk.isEmpty()) {
-            batch.execute(new FakeContext(), chunk);
+            batch.execute(new TestDataFactory.FakeContext(), chunk);
         }
-        batch.finish(new FakeContext());
+        batch.finish(new TestDataFactory.FakeContext());
     }
 
     private static void sweep(User caller, Sweep_Run__c run) {
