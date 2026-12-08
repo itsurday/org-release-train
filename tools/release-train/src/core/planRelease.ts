@@ -51,6 +51,8 @@ export function planRelease(deps: Deps, from: string, to: string): ReleasePlan {
   const project = fileAt(deps, sha, 'sfdx-project.json');
   if (project === undefined) throw new Error(`sfdx-project.json is missing in ${sha}`);
   files.write(join(outputDir, 'sfdx-project.json'), project);
+  // A delta that only deletes has no source folder, and sf refuses a project without it.
+  files.write(join(outputDir, 'force-app', '.gitkeep'), '');
   const ignore = fileAt(deps, sha, '.forceignore');
   if (ignore !== undefined) files.write(join(outputDir, '.forceignore'), ignore);
 

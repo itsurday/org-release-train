@@ -31,6 +31,12 @@ describe('planRelease', () => {
       expect.arrayContaining(['--from', BASE_SHA, '--to', HEAD_SHA, '--generate-delta']),
     );
   });
+
+  it('keeps a force-app folder when the delta only deletes, because sf needs it to exist', () => {
+    const { deps, files } = fakeDeps({ changed: '<Package/>', deleted: fixture('delta-destructive.xml') });
+    const plan = planRelease(deps, 'base', 'HEAD');
+    expect(files.exists(join(plan.outputDir, 'force-app', '.gitkeep'))).toBe(true);
+  });
 });
 
 describe('config/test-map.json', () => {
