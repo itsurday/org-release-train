@@ -1,4 +1,5 @@
 @IsTest
+// with sharing: fires the scheduler as specific users.
 private with sharing class StaleSweepSchedulerTest {
     private class FakeFlags extends FlagProvider {
         private final Feature_Flag__mdt record;

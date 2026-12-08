@@ -1,6 +1,6 @@
 # Architecture
 
-The design of the week-1 version. What is planned and not built is marked as such.
+The design of the week-1 version and the weekly dry run added in `v1.2.0`. What is planned and not built is marked as such.
 
 ## Problem
 
@@ -29,6 +29,7 @@ safe: dry run by default, audited, reversible and gated.
           rt-uat (~2k opportunities)      rt-prod-like (~20k opportunities)
 
  Inside each org
+   StaleSweepScheduler (Mondays 06:00, DRY_RUN only) --> StaleSweepService
    StaleSweepService --> StaleSweepBatch (200 per chunk, ordered by AccountId)
    Sweep_Run__c  --< Sweep_Chunk__c (prior values as JSON, counts, errors)
    SweepUndoService --> SweepUndoBatch: restore only if unchanged since the sweep, else CONFLICT
@@ -43,6 +44,7 @@ safe: dry run by default, audited, reversible and gated.
 | `sf/runSf` | The only place that starts `sf`: parses `--json` and turns failures into a typed error. |
 | `StaleSweepService` | Selection rule, flag and permission checks, starts jobs. |
 | `StaleSweepBatch` | Dry run or apply. Apply re-checks each chunk, then writes ([ADR 0006](adr/0006-recheck-each-chunk-before-writing.md)). |
+| `StaleSweepScheduler` | The weekly job. Counts, never closes. Skips when the flag is off. |
 | `FlagProvider` | Reads the feature flag. Tests replace it. |
 | `SweepUndoService` | Checks the permission and the run, starts one undo per sweep. |
 | `SweepUndoBatch` | Conflict-aware restore ([ADR 0008](adr/0008-undo-restores-only-unchanged-records.md)). |
@@ -54,6 +56,7 @@ safe: dry run by default, audited, reversible and gated.
    appends to the ledger.
 2. **Sweep:** Sales ops sets the flag and runs a dry run. A holder of `Run_Stale_Sweep_Apply` starts
    apply. Each chunk writes its prior values and errors.
+   Each Monday the scheduled job starts a dry run, whatever mode the flag permits.
 3. **Recovery:** metadata goes forward to the last good tag; data goes back through sweep undo or a
    re-import of an export. These are two separate paths.
 
@@ -104,6 +107,8 @@ Decisions with their own records are in [adr/](adr/). The other choices made so 
 
 - If a job fails in `start` (for example, a missing field grant), `finish` never runs and the run
   stays `Queued`. `sweep.sh` gives up after about 10 minutes; the reason is under Apex Jobs in Setup.
+- While the weekly job is scheduled, the classes it uses cannot be deployed
+  ([ADR 0012](adr/0012-unschedule-the-weekly-job-around-releases.md)).
 - A run counts at most `Max_Records__c` rows. When `Candidates__c` equals the cap, more may be left.
 
 ## Security

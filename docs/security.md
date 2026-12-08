@@ -27,13 +27,14 @@ Opportunity and read on Account from the profile (the Standard User profile has 
 | Class | Keyword | Reason |
 |---|---|---|
 | `StaleSweepService` | `with sharing` | The entry point acts only within the caller's record access. |
+| `StaleSweepScheduler` | `with sharing` | The count covers what the user who scheduled the job can see. |
 | `StaleSweepBatch` | `with sharing` | A sweep never touches a record that its operator cannot see. |
 | `SweepUndoService` | `with sharing` | Only a user who can see a run can ask to undo it. |
 | `SweepUndoBatch` | `with sharing` | Undo never touches a record that its operator cannot see. |
 | `FlagProvider` | `inherited sharing` | Reads only custom metadata, which has no record sharing. |
 | `SweepNotAllowedException` | `inherited sharing` | No data access. |
 | `TestDataFactory` | `inherited sharing` | Test setup only; each test chooses the running user. |
-| `StaleSweepServiceTest`, `StaleSweepBatchTest`, `SweepUndoServiceTest`, `SweepUndoBatchTest`, `SmokeTests` | `with sharing` | Tests run the code under test as specific users. |
+| `StaleSweepSchedulerTest`, `StaleSweepServiceTest`, `StaleSweepBatchTest`, `SweepUndoServiceTest`, `SweepUndoBatchTest`, `SmokeTests` | `with sharing` | Tests run the code under test as specific users. |
 
 ## Access mode
 
@@ -55,5 +56,7 @@ sharing of the operator apply. There is one exception: `finish` reads the error 
   directly. That permission already allows changing any opportunity.
 - **Undo uses the access of the person who runs it.** A swept record that this person cannot see
   is counted as a conflict. A record that this person can see but not edit is a failed row.
+- **The weekly job runs as the user who scheduled it** and cannot apply. If that user loses
+  `Stale_Sweep_Operator`, the job fails until someone with the set schedules it again.
 - **Undo trusts the audit records.** The owner of a run can edit its `Records_JSON__c`. Undo still
   changes only records that are `Closed Lost` and have the recorded modification time.

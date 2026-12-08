@@ -7,6 +7,15 @@ public with sharing class StaleSweepService {
     private static FlagProvider flags = new FlagProvider();
 
     /**
+     * The kill switch, for callers that skip quietly instead of being refused.
+     *
+     * @return true when the Stale_Sweeper flag is deployed and enabled
+     */
+    public static Boolean isEnabled() {
+        return isOn(flags.staleSweeper());
+    }
+
+    /**
      * Records a sweep run and starts the batch job for it.
      *
      * @param requestedMode DRY_RUN (count only) or APPLY (close the stale opportunities)
@@ -34,7 +43,7 @@ public with sharing class StaleSweepService {
     }
 
     private static void check(Feature_Flag__mdt flag, String mode) {
-        if (flag == null || !flag.Enabled__c) {
+        if (!isOn(flag)) {
             refuse('The Stale_Sweeper feature flag is disabled or missing.');
         }
         if (mode != 'DRY_RUN' && mode != 'APPLY') {
@@ -58,6 +67,10 @@ public with sharing class StaleSweepService {
         if (!Schema.SObjectType.Sweep_Run__c.isCreateable()) {
             refuse('A sweep is not allowed: you need the Stale_Sweep_Operator permission set.');
         }
+    }
+
+    private static Boolean isOn(Feature_Flag__mdt flag) {
+        return flag != null && flag.Enabled__c;
     }
 
     private static void refuse(String reason) {

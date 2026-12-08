@@ -110,3 +110,18 @@ from that script, so `seed.sh` always worked on them.
 `sf project deploy start` alone, `seed.sh` crashed on its first query, because the seed fields were
 invisible. The grant moved into `seed.sh`, the step that needs it
 ([ADR 0005](adr/0005-grant-seed-field-access-by-script.md)).
+
+## 9. A weekly job that must not close anything (2026-12-07)
+
+**Prompt:** Add a Monday dry run. A disabled flag must not cause an unhandled exception; log it or
+skip, and document the choice.
+
+**Produced:** The shortest way to meet that is to wrap the call in a catch for
+`SweepNotAllowedException` and log the message.
+
+**Rejected or changed:** Rejected. The service throws that exception for every refusal, so the catch
+would also hide a user who lost the permission set or a threshold of 0: the job would show as
+successful each week while no count appeared. The scheduler now asks the service whether the flag is
+on and skips only then; a test checks that another refusal still throws. A trial on the UAT org also
+showed that a waiting job blocks deployment of the classes it uses
+([ADR 0012](adr/0012-unschedule-the-weekly-job-around-releases.md)).

@@ -88,6 +88,26 @@ bash scripts/undo.sh rt-uat   # undoes the latest completed APPLY run; prints Re
 A record that someone edited after the sweep is not overwritten; it is counted as a conflict. A
 sweep can be undone once ([ADR 0008](docs/adr/0008-undo-restores-only-unchanged-records.md)).
 
+### Scheduled dry run
+
+Every Monday at 06:00 the org can count its stale deals on its own, so Sales ops sees the number
+each week. The job never closes a record: it asks for `DRY_RUN` even while the flag says `APPLY`.
+
+```bash
+bash scripts/schedule.sh rt-uat     # creates or replaces the job "Stale sweep weekly dry run"
+bash scripts/unschedule.sh rt-uat   # removes it
+sf data query -o rt-uat -q "SELECT CronJobDetail.Name, NextFireTime, State FROM CronTrigger WHERE CronJobDetail.Name = 'Stale sweep weekly dry run'"
+```
+
+- The job runs as the user behind the alias, in that user's time zone. That user needs
+  `Stale_Sweep_Operator`.
+- Each firing adds a `Sweep_Run__c` with the count and the amount.
+- With the flag disabled or missing, the job does nothing and records no run. Any other refusal fails
+  the job, which shows under Apex Jobs in Setup.
+- **Before a release or a recovery that changes the sweep classes, run `unschedule.sh`, and
+  `schedule.sh` after it.** The platform refuses to deploy classes that a waiting job uses
+  ([ADR 0012](docs/adr/0012-unschedule-the-weekly-job-around-releases.md)).
+
 ### Release a change
 
 Commit first: only committed files are deployed.
