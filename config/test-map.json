@@ -1,0 +1,19 @@
+{
+  "FlagProvider": ["StaleSweepBatchTest", "StaleSweepServiceTest"],
+  "SmokeTests": ["SmokeTests"],
+  "StaleSweepBatch": ["StaleSweepBatchTest"],
+  "StaleSweepBatchTest": ["StaleSweepBatchTest"],
+  "StaleSweepService": ["StaleSweepServiceTest"],
+  "StaleSweepServiceTest": ["StaleSweepServiceTest"],
+  "SweepNotAllowedException": ["StaleSweepServiceTest", "SweepUndoServiceTest"],
+  "SweepUndoBatch": ["SweepUndoBatchTest"],
+  "SweepUndoBatchTest": ["SweepUndoBatchTest"],
+  "SweepUndoService": ["SweepUndoServiceTest"],
+  "SweepUndoServiceTest": ["SweepUndoServiceTest"],
+  "TestDataFactory": [
+    "StaleSweepBatchTest",
+    "StaleSweepServiceTest",
+    "SweepUndoBatchTest",
+    "SweepUndoServiceTest"
+  ]
+}
