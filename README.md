@@ -4,8 +4,9 @@ An sf CLI release train for a Sales Salesforce org of a payroll, benefits and HR
 
 This is a personal portfolio project, not affiliated with any company.
 
-Status: the two orgs, the seed data and the sweeper's dry run, apply and undo work. The other sections are
-filled in as the features land.
+Status: the two orgs, the seed data, the sweeper's dry run, apply and undo, and the release commands
+`plan`, `validate`, `promote` and `export` work. The other sections are filled in as the features
+land.
 
 ## Problem
 
@@ -53,6 +54,30 @@ bash scripts/undo.sh rt-uat   # undoes the latest completed APPLY run; prints Re
 
 A record that someone edited after the sweep is not overwritten; it is counted as a conflict. A
 sweep can be undone once ([ADR 0008](docs/adr/0008-undo-restores-only-unchanged-records.md)).
+
+### Release a change
+
+Install the delta plugin once: `sf plugins install sfdx-git-delta@6.45.1`. Commit first: only
+committed files are deployed.
+
+```bash
+cd tools/release-train
+npm run train -- plan --from base --to HEAD                       # delta and test level; no org
+npm run train -- validate --target rt-uat --from base --to HEAD   # check-only deploy with tests
+npm run train -- promote --target rt-uat                          # quick-deploys that validation
+```
+
+`promote` refuses unless the newest validation of the same commit on the same org succeeded. A
+release that deletes a custom field also needs an export and `--allow-destructive` on both commands:
+
+```bash
+npm run train -- export --target rt-uat --object Opportunity --field Legacy_Stale_Check__c
+```
+
+Each `validate`, `promote` and `export` that runs is added to `releases/ledger.json`, including
+failures. The tests to run come from [config/test-map.json](config/test-map.json); a changed Apex
+class without an entry means all local tests. How the gates work, and their limits:
+[ADR 0009](docs/adr/0009-deploy-the-commit-and-gate-on-the-ledger.md).
 
 ### Seed data
 

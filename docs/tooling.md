@@ -25,3 +25,12 @@ USAGE
 
 Flags the release train is expected to use: `-f` (from), `-t` (to), `-o` (output folder),
 `-s` (source folder, `force-app`).
+
+## How the release train calls these tools
+
+- `sf sgd source delta --from <sha> --to <sha> --output-dir .release/<to-sha> --generate-delta
+  --source-dir force-app` (sfdx-git-delta 6.45.1). The output folder must already exist.
+- `sf project deploy validate` runs inside `.release/<to-sha>`
+  ([ADR 0009](adr/0009-deploy-the-commit-and-gate-on-the-ledger.md)).
+- If the Windows entry point of the CLI is not next to `sf.cmd`, set `SF_CLI_RUN_JS` to the
+  `bin/run.js` file of `@salesforce/cli`.

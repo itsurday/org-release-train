@@ -30,9 +30,12 @@ export interface LedgerEntry {
 
 export type NewEntry = Omit<LedgerEntry, 'id' | 'durationMs'>;
 
-/** Removes usernames and org IDs, because the ledger is committed. */
+/** Removes tokens, usernames, org IDs and home folders, because the ledger is committed. */
 export function scrub(text: string): string {
   return text
+    // A session token starts with the org ID, so it must be removed before org IDs.
+    .replace(/\b00D[A-Za-z0-9]{12,15}![\w.-]+/g, '<token>')
+    .replace(/([A-Za-z]:[\\/]Users|\/home|\/Users)[\\/][^\\/\s"']+/g, '<home>')
     .replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '<username>')
     .replace(/\b00D[A-Za-z0-9]{12}([A-Za-z0-9]{3})?\b/g, '<org-id>');
 }

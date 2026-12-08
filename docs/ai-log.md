@@ -67,3 +67,18 @@ before it edits, and edits only the description, so that the time is the single 
 As a check on the test itself, the time comparison was removed from the batch once: the test failed
 (`Expected: Closed Lost, Actual: Prospecting`). The same limit applies in real use and is written
 down in [ADR 0008](adr/0008-undo-restores-only-unchanged-records.md).
+
+## 6. Building the release CLI (2026-12-07)
+
+**Prompt:** Build `plan`, `validate`, `promote` and `export` around the sf CLI and sfdx-git-delta,
+with a typed error that carries component errors and test failures.
+
+**Produced:** The first design read the errors from the output of the failed `validate` command, in
+the same shape as the successful output recorded by the spike. A second assumption was that a delta
+folder with only deletions is a valid project.
+
+**Rejected or changed:** Both were wrong, and only an org showed it. A failed `deploy validate`
+answers with a job ID and a text message; the details come from `sf project deploy report`. The
+failing outputs were recorded as fixtures before the parser was written. A delta that only deletes
+has no `force-app` folder, so `sf` refused it: all unit tests passed, and the first real validation
+of a field deletion failed.

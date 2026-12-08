@@ -46,6 +46,13 @@ describe('ledger', () => {
     expect(files.read(path)).toBe(content);
   });
 
+  it('removes session tokens and home folders from messages', () => {
+    expect(scrub('Bad token 00DEm000001abcd!AQEAQ.fake_token-part end')).toBe('Bad token <token> end');
+    expect(scrub(String.raw`ENOENT C:\Users\someone\x and /home/someone/y`)).toBe(
+      String.raw`ENOENT <home>\x and <home>/y`,
+    );
+  });
+
   it('removes usernames and org IDs from messages', () => {
     expect(scrub('No auth for test-abc@example.com in 00DEm000001abcdEAA')).toBe(
       'No auth for <username> in <org-id>',
