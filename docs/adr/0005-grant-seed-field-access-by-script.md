@@ -10,8 +10,11 @@ in `manifest/base.xml`. The release train brings everything else later.
 
 ## Decision
 
-`scripts/orgs-create.sh` runs `scripts/grant-seed-fields.apex` in both orgs. The script adds read and
+`scripts/seed.sh` runs `scripts/grant-seed-fields.apex` in the org it is about to load. The script adds read and
 edit access to the System Administrator profile's permission set and skips grants that exist.
+
+The grant first ran in `scripts/orgs-create.sh`. A check on a new org that was deployed without that
+script showed that `seed.sh` then fails, so the grant moved to the step that needs it.
 
 ## Alternatives
 

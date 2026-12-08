@@ -16,6 +16,9 @@ count() {
     node -e 'console.log(JSON.parse(require("fs").readFileSync(0, "utf8")).result.totalSize)'
 }
 
+# The seed fields are invisible, even to an administrator, until granted (ADR 0005).
+sf apex run --file scripts/grant-seed-fields.apex --target-org "$alias_name" >/dev/null
+
 # The import only inserts, so a second load would fail on the unique seed keys.
 existing=$(count "Account WHERE Seed_Key__c != null")
 if [[ $existing != 0 ]]; then

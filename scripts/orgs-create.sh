@@ -27,9 +27,3 @@ ensure_org rt-prod-like
 
 sf project deploy start --source-dir force-app --target-org rt-uat --wait 15
 sf project deploy start --manifest manifest/base.xml --target-org rt-prod-like --wait 15
-
-# Fields deployed through the Metadata API are not visible to any user until granted.
-for alias in rt-uat rt-prod-like; do
-  sf apex run --file scripts/grant-seed-fields.apex --target-org "$alias" >/dev/null
-  echo "Seed fields are visible to administrators in $alias"
-done
