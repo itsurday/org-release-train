@@ -43,6 +43,14 @@ npm run train -- recover --target rt-prod-like --to v1.1.0
 # 8. Undo the sweep; the 3 hand-edited records are conflicts
 bash scripts/undo.sh rt-prod-like
 
-# 9. Release metrics
+# 9. v1.2.0: the weekly dry run. Planned from v1.1.0, which is what the recovery left on the org.
+npm run train -- plan --from v1.1.0 --to v1.2.0
+npm run train -- validate --target rt-uat --from v1.1.0 --to v1.2.0
+npm run train -- validate --target rt-prod-like --from v1.1.0 --to v1.2.0
+npm run train -- promote --target rt-prod-like --to v1.2.0
+npm run train -- smoke --target rt-prod-like
+bash scripts/schedule.sh rt-prod-like
+
+# 10. Release metrics
 npm run train -- report
 GUIDE

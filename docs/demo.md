@@ -13,6 +13,16 @@ the history, in order.
 | `v1.1.0` | `APPLY` at 120 days; deletes `Legacy_Stale_Check__c` | Exported, promoted, smoke passed |
 | `demo/broken` | A test that cannot pass | Validation failed; never reached the org |
 | `v1.1.1` | Threshold typo: 7 days | Validated and promoted; smoke failed; recovered to `v1.1.0` |
+| `v1.2.0` | Weekly dry-run sweep (3 Apex classes) | Promoted, smoke passed, job scheduled |
+
+`v1.2.0` is planned from `v1.1.0`, not from `v1.1.1`, because the recovery left `v1.1.0` on the org.
+The CLI needed no other base: `main` had already set the threshold back to 120, so the delta holds
+only the scheduler change.
+
+The weekly job is now scheduled on `rt-prod-like`. A replay or a recovery that touches the sweep
+classes needs `bash scripts/unschedule.sh rt-prod-like` first
+([ADR 0012](adr/0012-unschedule-the-weekly-job-around-releases.md)). From 2026-12-14 each Monday adds
+a `DRY_RUN` row to the sweep run query below.
 
 ## Release metrics
 
@@ -23,8 +33,9 @@ Output of `npm run train -- report`:
 | v1.0.0 | 6m 11s | 1m 41s | 8s | no | - | - |
 | v1.1.0 | 35s | 11s | 5s | no | - | - |
 | v1.1.1 | 15s | 5s | 4s | yes | 33s | 14s |
+| v1.2.0 | 1m 1s | 19s | 4s | no | - | - |
 
-Change-failure rate: 33% (1 of 3 releases)
+Change-failure rate: 25% (1 of 4 releases)
 
 These releases were run back to back by one script operator, so lead time and time to recover show
 that the measurement works. They are not what a team would see.
