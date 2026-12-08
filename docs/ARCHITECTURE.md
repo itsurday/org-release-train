@@ -1,9 +1,6 @@
 # Architecture
 
-This is the design. Built so far: the org scripts (`scripts/`), the seed generator
-(`tools/release-train/src/seed`, command `seed-gen`), the sweeper (dry run, apply and undo) with its
-data model, flag and permissions, the Apex smoke tests, and the release commands `plan`, `validate`,
-`promote`, `export`, `smoke`, `recover`, `impact` and `report` with the ledger.
+The design of the week-1 version. What is planned and not built is marked as such.
 
 ## Problem
 

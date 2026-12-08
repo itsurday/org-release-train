@@ -1,30 +1,62 @@
 # Org Release Train
 
-An sf CLI release train for a Sales Salesforce org of a payroll, benefits and HR platform for small businesses. It ships an Apex stale-pipeline sweeper in planned releases.
+An sf CLI release train for the Sales Salesforce org of a payroll, benefits and HR platform for small
+businesses. It ships an Apex stale-pipeline sweeper in planned releases, then shows validate and quick
+deploy, a destructive change, a failed validation, a roll-forward recovery and measured impact.
 
-This is a personal portfolio project, not affiliated with any company.
-
-Status: the two orgs, the seed data, the sweeper's dry run, apply and undo, and the release commands
-`plan`, `validate`, `promote`, `export`, `smoke`, `recover`, `impact` and `report` work. The tagged
-release story has been run on `rt-prod-like` ([docs/demo.md](docs/demo.md)). The other sections are
-filled in as the features land.
+This is a personal portfolio project, not affiliated with any company. All data is synthetic.
 
 ## Problem
 
-To be written.
+A Sales org changes often: new products add fields and automation, and more of the code is written
+with AI assistants. Each release must be small, validated before it is promoted, checked after, and
+recoverable when something slips through. Each feature must then be judged by whether it helped.
+
+The first feature through the train is pipeline hygiene. Stale open opportunities distort forecasts.
+A cleanup that closes revenue records must be safe: dry run by default, gated, audited and reversible.
 
 ## Solution
 
-To be written.
+| Who | Does what |
+|---|---|
+| Release manager | `plan` shows the delta and the test level. `validate` checks it without saving. `promote` quick-deploys the validated job. `smoke` checks the result. `recover` rolls forward to the last good tag. `report` computes release metrics |
+| Sales ops | Sets the `Stale_Sweeper` feature flag and runs a dry run: how many deals would close and their amount |
+| Sales ops with `Run_Stale_Sweep_Apply` | Applies the sweep. Deals close as `Closed Lost` with a reason, with one audit record per chunk of 200 |
+| The same permission | Undoes the sweep. A deal edited after the sweep is counted as a conflict and left alone |
+| Engineering lead | Reads [docs/impact.md](docs/impact.md): metrics and rollback trigger defined before the first release, then the results |
+
+The sfdx-git-delta plugin and the sf CLI compute the delta and deploy it. This project adds only the
+orchestration around them ([ADR 0001](docs/adr/0001-configure-delta-build-orchestration.md)).
 
 ## Skills map
 
-To be written.
+Run `sf` and `git` commands from the repository root and `npm` commands from `tools/release-train`.
+
+| Skill | Where it shows | How to verify |
+|---|---|---|
+| Apex at volume: bulk, async, limits, locks | `StaleSweepBatch` and `SweepUndoBatch`. Scope ordered by `AccountId` to limit parent-lock contention; rows are re-checked and locked before the write; `allOrNone=false` keeps per-row errors; no SOQL or DML in loops | `sf apex run test -o rt-uat --class-names StaleSweepBatchTest --wait 10` (includes 2,000 records in chunks of 200). Then read the two batch classes |
+| Salesforce platform architecture | Custom metadata flag, audit model `Sweep_Run__c` with `Sweep_Chunk__c` details, custom permission, two permission sets, a sharing keyword per class, user-mode data access | Read [docs/security.md](docs/security.md). `sf apex run test -o rt-uat --class-names StaleSweepServiceTest --wait 10` includes users who must be refused |
+| sf CLI and change/release management | Delta deploys, test-level selection from [config/test-map.json](config/test-map.json), validate then quick deploy, destructive changes behind an export gate, tagged releases, recovery, a release ledger | `git tag`; `npm run train -- plan --from v1.0.0 --to v1.1.0`; read [releases/ledger.json](releases/ledger.json) |
+| Code outside Salesforce | TypeScript CLI: thin commands, decisions in modules with no IO, TSDoc, tests over recorded `sf --json` output | `npm test -- --coverage` (fails below 80% line coverage); `npm run lint` |
+| Measuring impact | Metrics and rollback trigger written first; `impact` records SOQL counts; `report` derives lead time, deploy time, change-failure rate and time to recover | `git log --date=iso --format="%h %ad %s" -- docs/impact.md` against `git log -1 --date=iso v1.0.0`; `npm run train -- report` |
+| Reliability: safe failure, observability, recovery | Dry-run default; apply needs the flag **and** the permission; errors kept per row; a failed validation blocks promotion; smoke checks the deployed flag values | The `FAILED` and `recover` entries in the ledger; [docs/demo.md](docs/demo.md) |
+| AI-assisted development with judgment | A log of what the AI produced and what was rejected or changed, and why; project rules in [CLAUDE.md](CLAUDE.md); a pull request template | Read [docs/ai-log.md](docs/ai-log.md) |
+| Turning a vague request into a rule | "Clean up stale pipeline" becomes a selection rule, owners, approval, a success metric and open questions | Read [docs/requirements.md](docs/requirements.md) |
+
+## Prerequisites
+
+- Node.js 20.19 or later (developed on 26.13.1; not run on Node 20)
+- Git and a bash shell (Git Bash on Windows)
+- Salesforce CLI `sf` (developed with 2.159.7)
+- The delta plugin, version 6.45.1: `sf plugins install sfdx-git-delta@6.45.1`. It is not signed by
+  Salesforce, so the installer asks for confirmation
+- A Dev Hub authorized with the alias `dev-hub`, with room for two scratch orgs
+
+Versions and tool notes: [docs/tooling.md](docs/tooling.md).
 
 ## How to run
 
-You need Node 20 or later, the Salesforce CLI, Git Bash or another bash shell, and a Dev Hub
-authorized with the alias `dev-hub`.
+### Create the orgs and load data
 
 ```bash
 npm --prefix tools/release-train ci
@@ -34,7 +66,7 @@ bash scripts/seed.sh rt-prod-like prod-like  # 4,000 accounts, 20,000 opportunit
 ```
 
 `rt-uat` gets all of `force-app`. `rt-prod-like` gets only [manifest/base.xml](manifest/base.xml);
-the release train brings the rest.
+the release train brings the rest. For another org of your own, deploy first, then seed it.
 
 ### Run a sweep
 
@@ -58,8 +90,7 @@ sweep can be undone once ([ADR 0008](docs/adr/0008-undo-restores-only-unchanged-
 
 ### Release a change
 
-Install the delta plugin once: `sf plugins install sfdx-git-delta@6.45.1`. Commit first: only
-committed files are deployed.
+Commit first: only committed files are deployed.
 
 ```bash
 cd tools/release-train
@@ -75,17 +106,17 @@ release that deletes a custom field also needs an export and `--allow-destructiv
 npm run train -- export --target rt-uat --object Opportunity --field <Field__c>
 ```
 
-Each `validate`, `promote`, `export`, `smoke` and `recover` that runs is added to `releases/ledger.json`, including
-failures. The tests to run come from [config/test-map.json](config/test-map.json); a changed Apex
-class without an entry means all local tests. How the gates work, and their limits:
+Each `validate`, `promote`, `export`, `smoke` and `recover` that runs is added to
+`releases/ledger.json`, including failures. A changed Apex class without an entry in the test map
+means all local tests. How the gates work, and their limits:
 [ADR 0009](docs/adr/0009-deploy-the-commit-and-gate-on-the-ledger.md).
 
 ### Check, recover and measure
 
 ```bash
 npm run train -- smoke --target rt-uat                       # SmokeTests and the flag values
-npm run train -- recover --target rt-uat --to v1.1.0         # roll forward to the last good tag
-npm run train -- impact --target rt-uat --threshold 90 --label uat-check   # one row in docs/impact.md
+npm run train -- recover --target rt-uat --to v1.1.0         # after a bad release: back to the good tag
+npm run train -- impact --target rt-uat --threshold 90 --label uat-check   # adds a row to docs/impact.md
 npm run train -- report                                      # release metrics; no org
 ```
 
@@ -100,9 +131,8 @@ and `--allow-destructive`, as in a release. Design and limits:
 
 ### Seed data
 
-All data is synthetic. The generator is seeded (mulberry32, seed 548): the same size and as-of date
-give byte-identical CSV files in `data/`, which git ignores. `seed.sh` uses today's date, so the
-dates move with the day you load.
+The generator is seeded (mulberry32): the same size and as-of date give byte-identical CSV files in
+`data/`, which git ignores. `seed.sh` uses today's date, so the dates move with the day you load.
 
 ```bash
 cd tools/release-train
@@ -123,20 +153,22 @@ Things to know:
 
 | Org `rt-prod-like` | Value |
 |---|---|
-| Opportunities | 20,000 (no reduced-size fallback needed) |
+| Opportunities | 20,000 |
 | Open, past close date, no touch for 90 days | 6,048 (30.2%) |
 | Open, past close date, no touch for 120 days | 4,472 (22.4%) |
-| Data storage used (`sf limits api display`, `DataStorageMB`) | 46 MB of 500 MB |
+| Data storage used after seeding (`sf limits api display`, `DataStorageMB`) | 46 MB of 500 MB |
 
 ## How to test
 
+CLI tests need no org:
+
 ```bash
 cd tools/release-train
-npm test        # Vitest; no org needed
-npm run lint    # ESLint and type check
+npm test -- --coverage   # Vitest; fails below 80% line coverage
+npm run lint             # ESLint and type check
 ```
 
-Apex tests run in the UAT org:
+Apex tests run in an org:
 
 ```bash
 sf apex run test -o rt-uat --test-level RunLocalTests --code-coverage --result-format human --wait 20
@@ -145,28 +177,93 @@ sf apex run test -o rt-uat --class-names SmokeTests --wait 10   # post-deploy ch
 
 ## Demo
 
-To be written.
+[docs/demo.md](docs/demo.md) holds the release history that was run on `rt-prod-like`, its metrics
+and a 3-minute walkthrough. `bash scripts/demo.sh` prints the commands that produced it; it runs
+nothing.
 
 ## Release flow
 
-To be written.
+```text
+ git commit + tag
+        |
+        v
+ [ plan ]      delta from git -> package.xml + destructiveChanges.xml, test level
+        |
+        v
+ [ validate ]  check-only deploy with tests ---- fails ----> stop; the org is unchanged
+        |      (deleting a field needs an export and --allow-destructive)
+        v
+ [ promote ]   quick deploy of the validated job (same commit, same org)
+        |
+        v
+ [ smoke ]     SmokeTests + deployed flag values ---- passes ----> done; measure with impact
+        |
+      fails
+        v
+ [ recover ]   redeploy the last good tag, delete what was added, smoke again
+               metadata only: data comes back through sweep undo or an export
+
+ validate, promote, smoke and recover each append to releases/ledger.json
+```
+
+`recover` is a command that a person runs after reading the failed `smoke`. Nothing runs it
+automatically.
 
 ## How this maps to DevOps Center
 
-To be written.
+DevOps Center is Salesforce's own pipeline tool, with work items, stages and promotion in a UI. For a
+team led by admins it is the better choice. A scripted train fits a team that releases from git and
+wants gates it can read, test and run in CI. DevOps Center was not set up in this project, so the
+table compares concepts, not measured behaviour.
+
+| Here | Closest idea in DevOps Center |
+|---|---|
+| Commits and a release tag | Work items and their changes in source control |
+| `rt-uat`, then `rt-prod-like` | Pipeline stages, each with an environment |
+| `plan` (delta by sfdx-git-delta) | The changes collected in the work items being promoted |
+| `validate`, `promote` | Promotion to the next stage, with its test options |
+| `smoke`, `recover`, export gate | The team's own checks and procedures |
+| `releases/ledger.json`, `report`, `impact` | Deployment history, plus the team's own metrics |
 
 ## What a scratch org cannot prove
 
-To be written.
+- **Production deploy rules.** Validate and quick deploy worked against a scratch org
+  ([ADR 0002](docs/adr/0002-prod-like-scratch-org.md)). That does not show that production would
+  accept the same release; its code coverage rule, for one, is not exercised.
+- **Real load.** No real users, no concurrent edits and no production data volume. Ordering by
+  Account to avoid `UNABLE_TO_LOCK_ROW` has not been tested under concurrent work; the demo only
+  edits records by hand.
+- **A long-lived environment.** A scratch org expires after 30 days at most.
+
+Known weak spots of the design itself:
+
+- Staleness comes from a custom field (`Last_Customer_Touch__c`), not from real activity history.
+- Recovery cannot restore deleted data without the export. The export gate is a process control, not
+  a technical guarantee.
+- The test map can drift from the code. A changed class with no entry runs all local tests, but a
+  wrong entry runs too few.
+- Undo has one level.
+- There is no full-source deploy option in the train; a dependency that the delta misses fails
+  validation and has to be fixed by hand.
 
 ## Architecture and ADRs
 
-- [Architecture](docs/ARCHITECTURE.md)
-- [Decision records](docs/adr/)
+- [Architecture](docs/ARCHITECTURE.md): components, data flow, quality attributes, trade-offs
+- [Decision records](docs/adr/):
+  [delta and orchestration](docs/adr/0001-configure-delta-build-orchestration.md),
+  [prod-like org](docs/adr/0002-prod-like-scratch-org.md),
+  [roll-forward recovery](docs/adr/0003-recovery-is-roll-forward.md), and later ones on the CLI,
+  the sweeper and the release gates
 - [Requirements](docs/requirements.md)
 - [Impact metrics](docs/impact.md)
 - [Security model](docs/security.md)
-- [AI assistance log](docs/ai-log.md)
+
+## AI-assisted development
+
+This project was built with AI agents. [docs/ai-log.md](docs/ai-log.md) records what they produced,
+what was rejected or changed, and why. Unless an entry says that a person did a review, an AI agent
+did it. Pull requests answer "AI-assisted? What did you verify?"
+([template](.github/pull_request_template.md)).
 
 ## Not affiliated
 

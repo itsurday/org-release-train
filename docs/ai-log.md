@@ -98,3 +98,15 @@ in both directions, and what the reverse delta would delete is what was added
 ([ADR 0010](adr/0010-recover-from-a-worktree-of-the-tag.md)). A drill on the UAT org then proved the
 path: a release with a bad threshold and one extra class passed validation, failed `smoke`, and
 `recover` restored the flag and deleted the class.
+
+## 8. Setting up a new org from the documented steps (2026-12-07)
+
+**Prompt:** Write the scripts that create the orgs and load the seed data.
+
+**Produced:** The grant of access to the seed fields sat in `orgs-create.sh`. Both demo orgs came
+from that script, so `seed.sh` always worked on them.
+
+**Rejected or changed:** Changed after the final check. On a new org that was deployed with
+`sf project deploy start` alone, `seed.sh` crashed on its first query, because the seed fields were
+invisible. The grant moved into `seed.sh`, the step that needs it
+([ADR 0005](adr/0005-grant-seed-field-access-by-script.md)).
