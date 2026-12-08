@@ -12,7 +12,7 @@
     </values>
     <values>
         <field>Stale_Days__c</field>
-        <value xsi:type="xsd:double">120</value>
+        <value xsi:type="xsd:double">7</value>
     </values>
     <values>
         <field>Max_Records__c</field>
