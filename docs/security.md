@@ -22,6 +22,12 @@ Opportunity and read on Account from the profile (the Standard User profile has 
 `Sweep_Run__c` is Public Read Only org-wide: viewers see every run, and only the owner of a run
 (and administrators) can edit it. `Sweep_Chunk__c` follows its run through master-detail.
 
+## Report access
+
+The folder `Release_Train` is shared view-only with all internal users, because a folder cannot be
+shared with a permission set. The rows of "Sweep runs by result" still need access to
+`Sweep_Run__c`. See [ADR 0013](adr/0013-share-the-report-folder-view-only.md).
+
 ## Sharing choice per class
 
 | Class | Keyword | Reason |

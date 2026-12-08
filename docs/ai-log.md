@@ -125,3 +125,15 @@ successful each week while no count appeared. The scheduler now asks the service
 on and skips only then; a test checks that another refusal still throws. A trial on the UAT org also
 showed that a waiting job blocks deployment of the classes it uses
 ([ADR 0012](adr/0012-unschedule-the-weekly-job-around-releases.md)).
+
+## 10. A report that deployed but would have hidden most runs (2026-12-07)
+
+**Prompt:** Configure a standard report of all sweep and undo runs and ship it through the train.
+
+**Produced:** Hand-written report metadata that the org refused ("Invalid field name"). The report was
+then created through the Reports API on the UAT org and retrieved.
+
+**Rejected or changed:** The retrieved file deployed cleanly but was not what was asked. It had the
+defaults `scope` = `user` (only the runs of the person looking) and a current-period date filter, so
+Sales ops would not have seen runs by other people or from older periods. Both were changed to all
+records and all time, and the deployed report was read back through the API to check them.
