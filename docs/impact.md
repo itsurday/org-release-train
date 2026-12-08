@@ -21,6 +21,7 @@ Roll back if more than 2% of swept opportunities are reopened by reps within 14 
 
 | Label | Timestamp | Threshold | Open stale count | Open stale amount | Total open |
 |---|---|---|---|---|---|
+| before-v1.0.0 | 2026-12-08T00:54:58.753Z | 90 | 6048 | 184283432 | 13933 |
 
 ## Limits of these numbers
 

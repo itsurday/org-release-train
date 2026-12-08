@@ -8,11 +8,11 @@
     </values>
     <values>
         <field>Mode__c</field>
-        <value xsi:type="xsd:string">DRY_RUN</value>
+        <value xsi:type="xsd:string">APPLY</value>
     </values>
     <values>
         <field>Stale_Days__c</field>
-        <value xsi:type="xsd:double">90</value>
+        <value xsi:type="xsd:double">120</value>
     </values>
     <values>
         <field>Max_Records__c</field>
