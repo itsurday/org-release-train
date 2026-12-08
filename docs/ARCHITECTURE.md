@@ -99,6 +99,12 @@ Decisions with their own records are in [adr/](adr/). The other choices made so 
 | Audit | One row per chunk with JSON | One row per record | Harder to report on one record |
 | Staleness signal | `Last_Customer_Touch__c` | System activity fields | A real org must derive it |
 
+## Known limits of the sweeper
+
+- If a job fails in `start` (for example, a missing field grant), `finish` never runs and the run
+  stays `Queued`. `sweep.sh` gives up after about 10 minutes; the reason is under Apex Jobs in Setup.
+- A run counts at most `Max_Records__c` rows. When `Candidates__c` equals the cap, more may be left.
+
 ## Security
 
 - Apply and undo are gated by a custom permission; sharing is declared per class with a reason. The

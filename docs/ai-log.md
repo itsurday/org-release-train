@@ -42,3 +42,14 @@ touches, and the tests run as a user who has only the permission set
 and proves nothing about real database errors. The write now sits behind a small virtual
 `OpportunityWriter`; the test overrides it to blank a required field, so the database itself
 rejects the row.
+
+## 4. Reading `sf apex run` output in a script (2026-12-07)
+
+**Prompt:** Write `sweep.sh`: call the service through `sf apex run`, then poll the run.
+
+**Produced:** A script that piped the Apex to `sf apex run --json` and parsed the whole output as
+JSON.
+
+**Rejected or changed:** Changed after the first real run failed. With Apex on stdin, `sf` prints a
+prompt line before the JSON. The sweep had started, but the script crashed before it reported the run. It
+now parses from the first `{`. A syntax check could not show this; running it did.

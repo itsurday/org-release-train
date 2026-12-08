@@ -19,7 +19,9 @@ start_run() {
   { printf "System.debug(LoggingLevel.ERROR, 'RUN_ID=' + StaleSweepService.start('%s'));\n" "$mode" |
     sf apex run --target-org "$alias_name" --json || true; } |
     node -e '
-      const out = JSON.parse(require("fs").readFileSync(0, "utf8"));
+      const text = require("fs").readFileSync(0, "utf8");
+      // Reading Apex from stdin, sf prints a "Start typing" prompt before the JSON.
+      const out = JSON.parse(text.slice(text.indexOf("{")));
       const result = out.result ?? out.data ?? {};
       const id = /USER_DEBUG\|[^\n]*RUN_ID=([a-zA-Z0-9]{18})/.exec(result.logs ?? "");
       if (result.success && id) {
