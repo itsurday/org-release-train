@@ -6,7 +6,8 @@ This is a personal portfolio project, not affiliated with any company.
 
 Status: the two orgs, the seed data, the sweeper's dry run, apply and undo, and the release commands
 `plan`, `validate`, `promote`, `export`, `smoke`, `recover`, `impact` and `report` work. The tagged
-release story has not been run yet. The other sections are filled in as the features land.
+release story has been run on `rt-prod-like` ([docs/demo.md](docs/demo.md)). The other sections are
+filled in as the features land.
 
 ## Problem
 
@@ -40,7 +41,7 @@ the release train brings the rest.
 ```bash
 sf org assign permset -n Stale_Sweep_Operator -o rt-uat   # once per org
 bash scripts/sweep.sh rt-uat DRY_RUN                      # counts and amount; changes nothing
-bash scripts/sweep.sh rt-uat APPLY                        # refused while the flag says DRY_RUN
+bash scripts/sweep.sh rt-uat APPLY                        # closes records; needs flag mode APPLY
 ```
 
 The flag is the custom metadata record `Feature_Flag.Stale_Sweeper` (enabled, mode, stale days,

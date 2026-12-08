@@ -32,4 +32,5 @@ only record that survives between two commands.
   can defeat the gate. A team would put this check in the pipeline and protect the file.
 - An export proves that a command ran, not that the file is complete or can be loaded back.
 - `.release/` and `releases/exports/` are ignored by git. Exports hold record data and exist only on
-  the machine that ran them.
+  the machine that ran them. One synthetic file is the exception:
+  [ADR 0011](0011-commit-the-synthetic-demo-export.md).

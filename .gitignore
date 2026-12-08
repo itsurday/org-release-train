@@ -19,5 +19,6 @@ data/*.csv
 *.pem
 dist/
 
-# Field exports hold record data
-releases/exports/
+# Field exports hold record data. One synthetic export is kept as demo evidence (ADR 0011).
+releases/exports/*
+!releases/exports/Opportunity.Legacy_Stale_Check__c.csv
