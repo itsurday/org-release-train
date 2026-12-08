@@ -72,7 +72,7 @@ npm run train -- promote --target rt-uat                          # quick-deploy
 release that deletes a custom field also needs an export and `--allow-destructive` on both commands:
 
 ```bash
-npm run train -- export --target rt-uat --object Opportunity --field Legacy_Stale_Check__c
+npm run train -- export --target rt-uat --object Opportunity --field <Field__c>
 ```
 
 Each `validate`, `promote`, `export`, `smoke` and `recover` that runs is added to `releases/ledger.json`, including
